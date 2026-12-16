@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<script>(function(){var q=location.search;if(/[?&]t=/.test(q))location.replace('kandidat.html'+q);else if(/[?&]p=layar/.test(q))location.replace('layar.html'+q);})();</script>
+<title>Panel HR — Interview Host Live</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#A9822F">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="config.js"></script>
+<script src="api.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta charset="utf-8">
+<style>
+:root{
+  --gold:#A9822F; --gold-d:#8A6A22; --gold-l:#F3E9D2; --cream:#FAF6EC; --ink:#1A1A1A; --muted:#6B645A;
+  --line:#E4DCCB; --bg:#F6F3EC; --card:#FFFFFF; --green:#1E7B4F; --green-l:#E3F3EA; --red:#B23A2E; --red-l:#FBE9E7;
+  --amber:#9A6A00; --amber-l:#FFF3D6; --blue:#2458A6; --blue-l:#E7EEFA; --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--gold-d)}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 40px}
+.kop{display:flex;align-items:center;gap:12px;padding:14px 16px;background:#fff;border-bottom:3px double #1A1A1A}
+.kop img{width:64px;height:auto}
+.kop .t1{font-family:Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:.5px;font-size:17px;line-height:1.2}
+.kop .t2{font-size:13px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-top:14px}
+.card h2{margin:0 0 4px;font-size:18px}
+.card h3{margin:0 0 10px;font-size:15px;color:var(--gold-d);text-transform:uppercase;letter-spacing:.4px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grow{flex:1 1 auto}
+.btn{appearance:none;border:1px solid var(--gold);background:var(--gold);color:#fff;border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;min-height:42px}
+.btn:hover{background:var(--gold-d);border-color:var(--gold-d)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:#fff;color:var(--gold-d)}
+.btn.ghost:hover{background:var(--gold-l)}
+.btn.plain{background:transparent;border-color:transparent;color:var(--muted);padding:8px 10px}
+.btn.wa{background:#1F9D55;border-color:#1F9D55}
+.btn.wa:hover{background:#17804A}
+.btn.danger{background:#fff;border-color:var(--red);color:var(--red)}
+.btn.sm{padding:6px 10px;min-height:34px;font-size:13px;border-radius:8px}
+.btn.block{width:100%}
+.btn.lg{font-size:17px;min-height:52px}
+label.f{display:block;margin:12px 0 4px;font-weight:600;font-size:14px}
+label.f .req{color:var(--red)}
+.inp,select.inp,textarea.inp{width:100%;border:1px solid #CFC6B3;border-radius:10px;padding:10px 12px;background:#fff;min-height:44px}
+textarea.inp{min-height:76px;resize:vertical}
+.inp:focus{outline:2px solid var(--gold-l);border-color:var(--gold)}
+.inp.bad{border-color:var(--red);background:var(--red-l)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid #CFC6B3;border-radius:999px;padding:7px 12px;background:#fff;cursor:pointer;font-size:14px;user-select:none}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#fff}
+.badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.b-gray{background:#EEEAE2;color:#57514A}.b-blue{background:var(--blue-l);color:var(--blue)}
+.b-green{background:var(--green-l);color:var(--green)}.b-red{background:var(--red-l);color:var(--red)}
+.b-amber{background:var(--amber-l);color:var(--amber)}.b-gold{background:var(--gold-l);color:var(--gold-d)}
+.note{background:var(--cream);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.note.warn{background:var(--amber-l);border-color:#F0D9A0}
+.note.err{background:var(--red-l);border-color:#F1C4BE;color:var(--red)}
+.note.ok{background:var(--green-l);border-color:#BFE2CD;color:var(--green)}
+.kv{display:grid;grid-template-columns:minmax(120px,38%) 1fr;gap:6px 12px;font-size:14px}
+.kv div:nth-child(odd){color:var(--muted)}
+.hr{height:1px;background:var(--line);margin:14px 0}
+.center{text-align:center}
+.spin{width:28px;height:28px;border:3px solid var(--gold-l);border-top-color:var(--gold);border-radius:50%;animation:sp 0.8s linear infinite;margin:40px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1A1A1A;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;z-index:99;max-width:90vw;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.err{background:var(--red)}
+.modal-bg{position:fixed;inset:0;background:rgba(26,26,26,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.modal{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px 20px}
+@media(min-width:640px){.modal-bg{align-items:center}.modal{border-radius:18px}}
+.modal h2{margin:0 0 6px;font-size:19px}
+.modal.lebar{max-width:860px;padding:0}
+@media(min-width:640px){.modal.lebar{max-height:94vh}}
+.score{display:flex;gap:6px}
+.score button{flex:1;min-height:42px;border:1px solid #CFC6B3;background:#fff;border-radius:9px;font-weight:700;cursor:pointer}
+.score button.on{background:var(--gold);border-color:var(--gold);color:#fff}
+.score button.on.low{background:var(--red);border-color:var(--red)}
+</style>
+
+<style>
+body{padding-bottom:70px}
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.top .bar{display:flex;align-items:center;gap:10px;padding:10px 16px;max-width:1100px;margin:0 auto}
+.top img{width:42px}
+.top .tt{font-family:Georgia,serif;font-weight:700;font-size:16px;line-height:1.15}
+.top .ts{font-size:12px;color:var(--muted)}
+.sesibar{display:flex;gap:8px;align-items:center;padding:0 16px 10px;max-width:1100px;margin:0 auto}
+.sesibar select{flex:1;min-width:0}
+.tabs{display:flex;gap:4px;max-width:1100px;margin:0 auto;padding:0 12px;overflow-x:auto}
+.tab{border:none;background:none;padding:10px 12px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tab.on{color:var(--gold-d);border-bottom-color:var(--gold)}
+.main{max-width:1100px;margin:0 auto;padding:0 16px 30px}
+.grid{display:grid;gap:14px}
+@media(min-width:900px){.grid.two{grid-template-columns:1fr 1fr}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:24px;line-height:1.1}
+.stat span{font-size:12px;color:var(--muted)}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:none}
+.no{min-width:44px;height:44px;border-radius:12px;background:var(--gold-l);color:var(--gold-d);font-weight:800;font-size:19px;display:flex;align-items:center;justify-content:center}
+.no.big{min-width:64px;height:64px;font-size:30px;background:var(--gold);color:#fff}
+.nm{font-weight:600}
+.sub{font-size:12.5px;color:var(--muted)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.empty{padding:22px 8px;text-align:center;color:var(--muted);font-size:14px}
+.login{max-width:360px;margin:8vh auto 0;padding:0 16px}
+.pinput{font-size:28px;letter-spacing:10px;text-align:center}
+.mh{position:sticky;top:0;background:#fff;z-index:2;padding:14px 16px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}
+.mb{padding:4px 16px 16px}
+.mf{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.q{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+.q .qt{font-weight:600;font-size:14.5px}
+.q .qa{font-size:12.5px;color:var(--muted);margin:3px 0 8px}
+.q .cat{margin-top:8px;min-height:36px;padding:7px 10px;font-size:13.5px}
+.sec{margin-top:18px;font-size:13px;font-weight:800;color:#fff;background:var(--gold);border-radius:8px;padding:7px 10px;letter-spacing:.3px}
+.sum{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.sum .pct{font-size:24px;font-weight:800}
+details.data{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
+details.data summary{cursor:pointer;font-weight:700}
+.step{font-size:13px;color:var(--muted)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl td,.tbl th{padding:8px 6px;border-top:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;border-top:none}
+@media(max-width:640px){.hide-sm{display:none}}
+</style>
+</head>
+<body>
+<div id="root"><div class="spin"></div></div>
+<div id="toast"></div>
+
+<script>
+/* Utilitas bersama untuk semua halaman */
+function call(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  return new Promise(function (resolve, reject) {
+    var r = google.script.run.withSuccessHandler(resolve).withFailureHandler(function (e) {
+      reject(e && e.message ? e : new Error(String(e)));
+    });
+    r[fn].apply(r, args);
+  });
+}
+/* Menjalankan fn setelah konfigurasi tersedia. Di Apps Script CFG sudah disisipkan server;
+ * di GitHub Pages CFG diambil dari server (apiConfig) dan disimpan sementara di perangkat. */
+function siap(fn) {
+  if (typeof CFG !== 'undefined' && CFG) { fn(); return; }
+  var key = 'hl_cfg_' + ((window.APP_CONFIG && APP_CONFIG.apiUrl) || '');
+  var base = location.origin + location.pathname.replace(/[^\/]*$/, '');
+  function pakai(c) { c.url = base; c.frontUrl = base; CFG = c; }
+  var cache = null;
+  try { cache = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { cache = null; }
+  if (cache) {
+    pakai(cache); fn();
+    call('apiConfig').then(function (c) { simpanLokal(key, JSON.stringify(c)); }).catch(function () {});
+    return;
+  }
+  call('apiConfig').then(function (c) { simpanLokal(key, JSON.stringify(c)); pakai(c); fn(); }).catch(function (e) {
+    document.body.innerHTML = '<div class="wrap"><div class="card"><h2>Tidak bisa terhubung ke server</h2><p class="muted">' + esc(e.message) +
+      '</p><button class="btn" onclick="location.reload()">Coba lagi</button></div></div>';
+  });
+}
+function esc(s) {
+  return String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function $(sel, root) { return (root || document).querySelector(sel); }
+function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+var BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+var HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+function tglIndo(ymd, pendek) {
+  if (!/^\d{4}-\d{2}-\d{2}/.test(ymd || '')) return ymd || '';
+  var p = ymd.slice(0, 10).split('-');
+  var d = new Date(+p[0], +p[1] - 1, +p[2]);
+  if (pendek) return (+p[2]) + ' ' + BULAN[+p[1] - 1].slice(0, 3) + ' ' + p[0];
+  return HARI[d.getDay()] + ', ' + (+p[2]) + ' ' + BULAN[+p[1] - 1] + ' ' + p[0];
+}
+function jamRange(s) { return s.jamMulai + (s.jamSelesai ? '–' + s.jamSelesai : '') + ' WIB'; }
+function toast(msg, isErr) {
+  var t = document.getElementById('toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
+  t.textContent = msg; t.className = 'show' + (isErr ? ' err' : '');
+  clearTimeout(t._h); t._h = setTimeout(function () { t.className = ''; }, isErr ? 4500 : 2600);
+}
+function waLink(nomor, teks) {
+  var d = String(nomor || '').replace(/\D/g, '');
+  if (d.indexOf('0') === 0) d = '62' + d.slice(1);
+  return 'https://wa.me/' + d + '?text=' + encodeURIComponent(teks);
+}
+function salin(teks) {
+  function cadangan() {
+    var ta = document.createElement('textarea'); ta.value = teks; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('Link disalin'); } catch (e) { prompt('Salin link ini:', teks); }
+    document.body.removeChild(ta);
+  }
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(teks).then(function () { toast('Link disalin'); }, cadangan);
+    } else cadangan();
+  } catch (e) { cadangan(); }
+}
+function simpanLokal(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+function ambilLokal(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function hitungSkor(n) {
+  n = n || {};
+  function jml(list) { var t = 0, isi = 0; list.forEach(function (x) { var v = +n[x.k] || 0; t += v; if (v) isi++; }); return { t: t, isi: isi }; }
+  var w = jml(CFG.pertanyaan), p = jml(CFG.penampilan), c = jml(CFG.praktik);
+  var total = w.t + p.t + c.t, jumlah = CFG.pertanyaan.length + CFG.penampilan.length + CFG.praktik.length;
+  var persen = Math.round(total / (jumlah * 5) * 1000) / 10;
+  return {
+    wawancara: w.t, penampilan: p.t, praktik: c.t, total: total, maks: jumlah * 5, persen: persen,
+    isi: w.isi + p.isi + c.isi, jumlah: jumlah,
+    saran: persen >= CFG.ambang.lolos ? 'Lolos' : (persen >= CFG.ambang.cadangan ? 'Cadangan' : 'Tidak lolos'),
+    kritis: CFG.kritis.filter(function (k) { return +n[k] === 1; })
+  };
+}
+function badgeStatus(st) {
+  var map = { 'Diundang': 'b-gray', 'Terisi': 'b-blue', 'Batal': 'b-red', 'Hadir': 'b-amber', 'Dipanggil': 'b-gold', 'Terlewat': 'b-red', 'Selesai': 'b-green' };
+  var lbl = { 'Diundang': 'Belum isi data', 'Terisi': 'Konfirmasi hadir', 'Batal': 'Tidak hadir', 'Hadir': 'Menunggu', 'Dipanggil': 'Sedang interview', 'Terlewat': 'Terlewat', 'Selesai': 'Selesai' };
+  return '<span class="badge ' + (map[st] || 'b-gray') + '">' + esc(lbl[st] || st) + '</span>';
+}
+function bukaModal(html, opsi) {
+  tutupModal();
+  var bg = document.createElement('div');
+  bg.className = 'modal-bg'; bg.id = 'mdl';
+  bg.innerHTML = '<div class="modal' + (opsi && opsi.lebar ? ' lebar' : '') + '">' + html + '</div>';
+  bg.addEventListener('click', function (e) { if (e.target === bg && !(opsi && opsi.kunci)) tutupModal(); });
+  document.body.appendChild(bg);
+  document.body.style.overflow = 'hidden';
+  return bg.firstChild;
+}
+function tutupModal() {
+  var m = document.getElementById('mdl');
+  if (m) m.parentNode.removeChild(m);
+  document.body.style.overflow = '';
+}
+function tanya(judul, isi, labelYa, bahaya) {
+  return new Promise(function (res) {
+    var m = bukaModal('<h2>' + esc(judul) + '</h2><p class="muted">' + isi + '</p>' +
+      '<div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn plain" id="mNo">Batal</button>' +
+      '<button class="btn' + (bahaya ? ' danger' : '') + '" id="mYa">' + esc(labelYa || 'Ya') + '</button></div>');
+    $('#mNo', m).onclick = function () { tutupModal(); res(false); };
+    $('#mYa', m).onclick = function () { tutupModal(); res(true); };
+  });
+}
+function badgeKeputusan(k) {
+  if (!k) return '';
+  var c = k === 'Lolos' ? 'b-green' : (k === 'Cadangan' ? 'b-amber' : 'b-red');
+  return '<span class="badge ' + c + '">' + esc(k) + '</span>';
+}
+</script>
+
+<script>
+var CFG = null;
+var PARAMS = (function(){var o={};new URLSearchParams(location.search).forEach(function(v,k){o[k]=v;});return o;})();
+var PIN = null, D = null, SEL = null, TAB = 'antrean', FILTER = 'Semua', CARI = '', refreshTimer = null;
+var LOGO = 'logo.png';
+
+/* ---------------- LOGIN ---------------- */
+function tampilLogin(pesan) {
+  $('#root').innerHTML =
+    '<div class="login"><div class="center"><img src="' + LOGO + '" style="width:110px"><div style="font-family:Georgia,serif;font-weight:700;font-size:19px;margin-top:6px">Panel HR</div>' +
+    '<div class="muted small">Interview Host Live — PT Maha Mode Indonesia</div></div>' +
+    '<div class="card"><label class="f" for="pin">PIN</label><input class="inp pinput" id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="10">' +
+    '<label class="row small" style="margin-top:10px;gap:8px"><input type="checkbox" id="ingat" checked> Ingat di perangkat ini</label>' +
+    (pesan ? '<div class="note err" style="margin-top:10px">' + esc(pesan) + '</div>' : '') +
+    '<button class="btn block lg" id="masuk" style="margin-top:14px">Masuk</button></div>' +
+    (PARAMS.k ? '<p class="small muted center">Masuk untuk check-in kandidat dengan kode <b>' + esc(PARAMS.k) + '</b></p>' : '') + '</div>';
+  var inp = $('#pin'); inp.focus();
+  inp.onkeydown = function (e) { if (e.key === 'Enter') masuk(); };
+  $('#masuk').onclick = masuk;
+}
+function masuk() {
+  var pin = $('#pin').value.trim(), btn = $('#masuk');
+  if (!pin) return;
+  btn.disabled = true; btn.textContent = 'Memeriksa…';
+  call('apiData', pin).then(function (d) {
+    PIN = pin; if ($('#ingat').checked) simpanLokal('hl_pin', pin); else simpanLokal('hl_pin', null);
+    mulai(d);
+  }).catch(function (e) { tampilLogin(e.message); });
+}
+function keluar() { simpanLokal('hl_pin', null); PIN = null; clearInterval(refreshTimer); tutupModal(); tampilLogin(); }
+
+/* ---------------- DATA & KERANGKA ---------------- */
+function mulai(d) {
+  setData(d);
+  var simpan = ambilLokal('hl_sesi');
+  SEL = (simpan && sesi(simpan)) ? simpan : sesiDefault();
+  kerangka();
+  render();
+  clearInterval(refreshTimer);
+  refreshTimer = setInterval(function () { if (!$('#mdl') && document.visibilityState !== 'hidden') muatUlang(true); }, 20000);
+  if (PARAMS.k) { var kode = PARAMS.k; PARAMS.k = null; checkin(kode); }
+}
+function setData(d) { D = d; D.url = CFG.frontUrl || D.url || CFG.url; }
+function muatUlang(diam) {
+  return call('apiData', PIN).then(function (d) { setData(d); if (SEL && !sesi(SEL)) SEL = sesiDefault(); render(); })
+    .catch(function (e) { if (!diam) toast(e.message, true); if (/PIN/.test(e.message)) keluar(); });
+}
+function sesi(id) { return (D.sesi || []).filter(function (s) { return s.id === id; })[0]; }
+function sesiDefault() {
+  var list = (D.sesi || []).slice();
+  if (!list.length) return null;
+  var hari = list.filter(function (s) { return s.tanggal === D.hariIni; })[0];
+  if (hari) return hari.id;
+  var akan = list.filter(function (s) { return s.tanggal > D.hariIni; }).sort(function (a, b) { return a.tanggal.localeCompare(b.tanggal); })[0];
+  return (akan || list[0]).id;
+}
+function kandSesi(id) { return (D.kandidat || []).filter(function (k) { return k.sesiId === (id || SEL); }); }
+function kand(id) { return (D.kandidat || []).filter(function (k) { return k.id === id; })[0]; }
+function labelSesi(s) { return tglIndo(s.tanggal, true) + ' · ' + s.jamMulai + ' · ' + s.nama + (s.tanggal === D.hariIni ? ' (hari ini)' : ''); }
+function linkKandidat(k) { return CFG.frontUrl ? CFG.frontUrl + 'kandidat.html?t=' + k.token : D.url + '?t=' + k.token; }
+function linkLayar(s) { return CFG.frontUrl ? CFG.frontUrl + 'layar.html?s=' + s.id : D.url + '?p=layar&s=' + s.id; }
+function terapkan(p) { return p.then(function (d) { setData(d); render(); return d; }).catch(function (e) { toast(e.message, true); throw e; }); }
+
+function kerangka() {
+  $('#root').innerHTML =
+    '<div class="top"><div class="bar"><img src="' + LOGO + '"><div class="grow"><div class="tt">Panel HR</div><div class="ts">Interview Host Live — PT Maha Mode Indonesia</div></div>' +
+    '<button class="btn plain sm" onclick="muatUlang()" title="Muat ulang">⟳</button><button class="btn plain sm" onclick="menuAkun()">☰</button></div>' +
+    '<div class="sesibar"><select class="inp" id="selSesi"></select><button class="btn ghost sm" onclick="formSesi()">+ Sesi</button></div>' +
+    '<div class="tabs">' + [['antrean', 'Antrean'], ['kandidat', 'Kandidat'], ['rekap', 'Rekap hasil'], ['sesi', 'Semua sesi']].map(function (t) {
+      return '<button class="tab" data-tab="' + t[0] + '">' + t[1] + '</button>';
+    }).join('') + '</div></div><div class="main" id="main"></div>';
+  $('#selSesi').onchange = function () { SEL = this.value; simpanLokal('hl_sesi', SEL); render(); };
+  $$('.tab').forEach(function (b) { b.onclick = function () { TAB = b.getAttribute('data-tab'); render(); window.scrollTo(0, 0); }; });
+}
+
+function render() {
+  if (!$('#main')) return;
+  var sel = $('#selSesi');
+  sel.innerHTML = (D.sesi || []).length ? D.sesi.map(function (s) {
+    return '<option value="' + s.id + '"' + (s.id === SEL ? ' selected' : '') + '>' + esc(labelSesi(s)) + '</option>';
+  }).join('') : '<option value="">Belum ada sesi — buat sesi dulu</option>';
+  $$('.tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === TAB); });
+  var html = '';
+  if (!D.url) html += '<div class="note warn" style="margin-top:14px">Aplikasi belum di-deploy sebagai aplikasi web, jadi link kandidat belum tersedia. Buka Apps Script › Terapkan › Deployment baru › Aplikasi web.</div>';
+  if (TAB !== 'sesi' && !SEL) {
+    html += '<div class="card empty"><div style="font-size:34px">🗓️</div><b>Belum ada sesi interview</b><p>Buat sesi dulu (tanggal, jam, lokasi), lalu tambahkan kandidat ke sesi tersebut.</p><button class="btn" onclick="formSesi()">+ Buat sesi</button></div>';
+  } else if (TAB === 'antrean') html += vAntrean();
+  else if (TAB === 'kandidat') html += vKandidat();
+  else if (TAB === 'rekap') html += vRekap();
+  else html += vSesi();
+  $('#main').innerHTML = html;
+  if (TAB === 'kandidat') pasangKandidat();
+  if (TAB === 'antrean') pasangAntrean();
+}
+
+/* ---------------- TAB ANTREAN ---------------- */
+function vAntrean() {
+  var s = sesi(SEL), list = kandSesi();
+  function n(st) { return list.filter(function (k) { return st.indexOf(k.status) >= 0; }).length; }
+  var menunggu = list.filter(function (k) { return k.status === 'Hadir'; }).sort(function (a, b) { return a.noAntrean - b.noAntrean; });
+  var dipanggil = list.filter(function (k) { return k.status === 'Dipanggil'; });
+  var terlewat = list.filter(function (k) { return k.status === 'Terlewat'; });
+  var html = '<div class="stats">' +
+    '<div class="stat"><b>' + list.length + '</b><span>Diundang</span></div>' +
+    '<div class="stat"><b>' + n(['Terisi', 'Hadir', 'Dipanggil', 'Terlewat', 'Selesai']) + '</b><span>Konfirmasi</span></div>' +
+    '<div class="stat"><b>' + menunggu.length + '</b><span>Menunggu</span></div>' +
+    '<div class="stat"><b>' + n(['Selesai']) + '</b><span>Selesai</span></div></div>';
+  if (s.tanggal !== D.hariIni) html += '<div class="note warn" style="margin-top:12px">Sesi ini dijadwalkan ' + esc(tglIndo(s.tanggal)) + ', bukan hari ini.</div>';
+
+  html += '<div class="grid two"><div>';
+  html += '<div class="card"><h3>Check-in kandidat</h3><div class="row"><input class="inp grow" id="ciQ" placeholder="Kode booking (HL-xxxxx) atau nama" autocomplete="off" style="flex:1 1 180px">' +
+    '<button class="btn" id="ciBtn">Check-in</button></div><div class="small muted" style="margin-top:6px">Atau scan QR tiket kandidat dengan kamera HP — link akan membuka halaman ini.</div><div id="ciList"></div></div>';
+
+  html += '<div class="card"><h3>Sedang interview</h3>' + (dipanggil.length ? dipanggil.map(function (k) {
+    return '<div class="item"><div class="no big">' + esc(k.noAntrean) + '</div><div class="grow"><div class="nm">' + esc(k.nama) + '</div><div class="sub">' + esc(k.kode) +
+      (k.terisiPada ? '' : ' · <span style="color:var(--red)">belum isi data</span>') + '</div></div>' +
+      '<div class="acts"><button class="btn sm" onclick="nilai(\'' + k.id + '\')">Nilai</button><button class="btn ghost sm" onclick="setStatus(\'' + k.id + '\',\'Terlewat\')">Tidak di tempat</button></div></div>';
+  }).join('') : '<div class="empty">Belum ada kandidat yang dipanggil.</div>') +
+    '<button class="btn block lg" style="margin-top:10px" ' + (menunggu.length ? '' : 'disabled') + ' onclick="panggil()">📣 Panggil berikutnya' + (menunggu.length ? ' — No. ' + esc(menunggu[0].noAntrean) : '') + '</button></div>';
+  html += '</div><div>';
+
+  html += '<div class="card"><h3>Ruang tunggu (' + menunggu.length + ')</h3>' + (menunggu.length ? menunggu.map(function (k) {
+    return '<div class="item"><div class="no">' + esc(k.noAntrean) + '</div><div class="grow"><div class="nm">' + esc(k.nama) + '</div><div class="sub">Check-in ' + esc((k.checkinPada || '').slice(11, 16)) +
+      (k.terisiPada ? '' : ' · <span style="color:var(--red)">belum isi data</span>') + '</div></div>' +
+      '<div class="acts"><button class="btn ghost sm" onclick="panggil(\'' + k.id + '\')">Panggil</button></div></div>';
+  }).join('') : '<div class="empty">Belum ada kandidat di ruang tunggu.</div>') + '</div>';
+
+  if (terlewat.length) html += '<div class="card"><h3>Terlewat</h3>' + terlewat.map(function (k) {
+    return '<div class="item"><div class="no" style="background:var(--red-l);color:var(--red)">' + esc(k.noAntrean) + '</div><div class="grow"><div class="nm">' + esc(k.nama) + '</div></div>' +
+      '<div class="acts"><button class="btn ghost sm" onclick="setStatus(\'' + k.id + '\',\'Hadir\')">Kembalikan ke antrean</button></div></div>';
+  }).join('') + '</div>';
+
+  html += '<div class="card"><h3>Layar ruang tunggu</h3><p class="small muted" style="margin-top:0">Buka di TV/laptop ruang tunggu. Nomor yang dipanggil tampil besar dan bisa diumumkan dengan suara.</p>' +
+    (D.url ? '<div class="row"><a class="btn ghost sm" href="' + esc(linkLayar(s)) + '" target="_blank" rel="noopener">Buka layar</a><button class="btn plain sm" onclick="salin(\'' + esc(linkLayar(s)) + '\')">Salin link</button></div>' : '<div class="small muted">Tersedia setelah aplikasi di-deploy.</div>') + '</div>';
+  html += '</div></div>';
+  return html;
+}
+
+function pasangAntrean() {
+  var q = $('#ciQ'); if (!q) return;
+  q.value = CARI;
+  function daftar() {
+    CARI = q.value;
+    var t = q.value.trim().toLowerCase(), box = $('#ciList');
+    if (!t) { box.innerHTML = ''; return; }
+    var hasil = kandSesi().filter(function (k) {
+      return ['Diundang', 'Terisi', 'Batal'].indexOf(k.status) >= 0 && (k.nama.toLowerCase().indexOf(t) >= 0 || k.kode.toLowerCase().indexOf(t) >= 0);
+    }).slice(0, 6);
+    box.innerHTML = hasil.length ? '<div style="margin-top:8px">' + hasil.map(function (k) {
+      return '<div class="item"><div class="grow"><div class="nm">' + esc(k.nama) + '</div><div class="sub">' + esc(k.kode) + ' · ' + badgeStatus(k.status) + '</div></div>' +
+        '<button class="btn sm" onclick="checkin(\'' + k.kode + '\')">Hadir</button></div>';
+    }).join('') + '</div>' : '<div class="small muted" style="margin-top:8px">Tidak ada kandidat yang cocok di sesi ini (yang sudah check-in tidak ditampilkan).</div>';
+  }
+  q.oninput = daftar;
+  q.onkeydown = function (e) { if (e.key === 'Enter') $('#ciBtn').click(); };
+  $('#ciBtn').onclick = function () {
+    var v = q.value.trim(); if (!v) return;
+    var cocok = kandSesi().filter(function (k) { return ['Diundang', 'Terisi', 'Batal'].indexOf(k.status) >= 0 && k.nama.toLowerCase().indexOf(v.toLowerCase()) >= 0; });
+    checkin(cocok.length === 1 && !/^HL-/i.test(v) ? cocok[0].kode : v);
+  };
+  daftar();
+}
+
+function checkin(kode, paksa) {
+  return call('apiCheckin', PIN, kode, !!paksa).then(function (r) {
+    if (r.konfirmasi) {
+      return tanya('Beda tanggal', esc(r.konfirmasi), 'Tetap check-in').then(function (ya) { if (ya) return checkin(kode, true); });
+    }
+    if (r.s && r.s.id !== SEL) { SEL = r.s.id; simpanLokal('hl_sesi', SEL); }
+    CARI = '';
+    bukaModal('<div class="center"><div class="lbl" style="font-size:13px;color:var(--muted);text-transform:uppercase">' + (r.sudah ? 'Sudah check-in sebelumnya' : 'Check-in berhasil') + '</div>' +
+      '<div style="font-size:72px;font-weight:800;color:var(--gold-d);line-height:1.1">' + esc(r.k.noAntrean) + '</div>' +
+      '<h2>' + esc(r.k.nama) + '</h2><div class="muted small">' + esc(r.k.kode) + ' · ' + badgeStatus(r.k.status) + '</div>' +
+      (r.belumIsi ? '<div class="note warn" style="margin-top:12px;text-align:left">Kandidat ini belum mengisi data. Minta ia membuka link undangannya dan melengkapi data sambil menunggu, atau isi saat interview.</div>' : '') +
+      '<button class="btn block" style="margin-top:16px" onclick="tutupModal()">Selesai</button></div>');
+    return muatUlang(true);
+  }).catch(function (e) { toast(e.message, true); });
+}
+
+function panggil(id) {
+  terapkan(call('apiPanggil', PIN, SEL, id || '')).then(function (d) {
+    var k = kand(d.dipanggil); if (k) toast('Memanggil No. ' + k.noAntrean + ' — ' + k.nama);
+  });
+}
+function setStatus(id, st) { terapkan(call('apiSetStatus', PIN, id, st)); }
+
+/* ---------------- TAB KANDIDAT ---------------- */
+function teksUndangan(k, s) {
+  return 'Halo ' + k.nama + ',\n\nTerima kasih telah melamar sebagai *Host Live Streaming* di Malla Official (PT Maha Mode Indonesia).\n\n' +
+    'Anda kami undang interview pada:\n📅 ' + tglIndo(s.tanggal) + '\n⏰ ' + jamRange(s) + '\n📍 ' + (s.lokasi || CFG.app.lokasiDefault) + '\n\n' +
+    'Mohon lengkapi data diri dan konfirmasi kehadiran melalui link berikut sebelum hari interview:\n' + linkKandidat(k) + '\n\n' +
+    'Setelah mengisi, Anda akan mendapat tiket check-in (QR). Terima kasih.\n\n— HRD PT Maha Mode Indonesia';
+}
+function teksPengingat(k, s) {
+  var belum = k.status === 'Diundang';
+  return 'Halo ' + k.nama + ',\n\nMengingatkan jadwal interview *Host Live* Malla Official:\n📅 ' + tglIndo(s.tanggal) + '\n⏰ ' + jamRange(s) + '\n📍 ' + (s.lokasi || CFG.app.lokasiDefault) + '\n\n' +
+    (belum ? 'Anda *belum mengisi data* dan konfirmasi kehadiran. Mohon segera isi melalui link ini:\n' : 'Tiket check-in Anda ada di link ini (tunjukkan QR ke petugas saat tiba):\n') +
+    linkKandidat(k) + '\n\nMohon datang 15 menit lebih awal dan berpakaian rapi. Sampai jumpa!\n\n— HRD PT Maha Mode Indonesia';
+}
+function teksHasil(k) {
+  var awal = 'Halo ' + k.nama + ',\n\nTerima kasih telah mengikuti interview *Host Live Streaming* di Malla Official (PT Maha Mode Indonesia).\n\n';
+  var akhir = '\n\n— HRD PT Maha Mode Indonesia';
+  if (k.keputusan === 'Lolos') return awal + 'Selamat, Anda *LOLOS* tahap interview! 🎉\n' + (k.tanggalTrial ? 'Tahap berikutnya adalah *trial live* pada ' + tglIndo(k.tanggalTrial) + '. ' : 'Kami akan segera menghubungi Anda untuk jadwal *trial live*. ') + 'Mohon balas pesan ini untuk konfirmasi.' + akhir;
+  if (k.keputusan === 'Cadangan') return awal + 'Saat ini Anda masuk dalam *daftar cadangan* kami. Kami akan menghubungi Anda kembali bila ada kebutuhan posisi host live dalam waktu dekat.' + akhir;
+  return awal + 'Setelah melalui pertimbangan, kami belum dapat melanjutkan proses Anda pada kesempatan ini. Terima kasih atas waktu dan usaha Anda — semoga sukses untuk langkah selanjutnya.' + akhir;
+}
+
+function vKandidat() {
+  var s = sesi(SEL), list = kandSesi();
+  var filt = { 'Semua': null, 'Belum isi': ['Diundang'], 'Konfirmasi': ['Terisi'], 'Tidak hadir': ['Batal'], 'Sudah datang': ['Hadir', 'Dipanggil', 'Terlewat', 'Selesai'] };
+  var t = CARI.trim().toLowerCase();
+  var tampil = list.filter(function (k) { return (!filt[FILTER] || filt[FILTER].indexOf(k.status) >= 0) && (!t || (k.nama + ' ' + k.wa + ' ' + k.kode).toLowerCase().indexOf(t) >= 0); })
+    .sort(function (a, b) { return a.nama.localeCompare(b.nama); });
+  var perluIngat = list.filter(function (k) { return ['Diundang', 'Terisi'].indexOf(k.status) >= 0; });
+  var html = '<div class="card"><h3>Tambah kandidat ke sesi ini</h3><div class="row">' +
+    '<input class="inp" id="tNama" placeholder="Nama lengkap" style="flex:2 1 180px"><input class="inp" id="tWa" placeholder="No. WhatsApp (08…)" inputmode="tel" style="flex:1 1 150px">' +
+    '<button class="btn" id="tBtn">Tambah</button></div>' +
+    '<button class="btn plain sm" style="margin-top:6px;padding-left:0" onclick="tambahBanyak()">+ Tambah banyak sekaligus</button>' +
+    (s.kuota ? '<div class="small muted">Kuota sesi: ' + list.length + ' / ' + esc(s.kuota) + ' kandidat</div>' : '') + '</div>';
+  html += '<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Daftar kandidat (' + list.length + ')</h3>' +
+    (perluIngat.length && D.url ? '<button class="btn wa sm" onclick="kirimBeruntun(\'pengingat\')">Kirim pengingat (' + perluIngat.length + ')</button>' : '') + '</div>' +
+    '<div class="row" style="margin-top:10px"><input class="inp grow" id="kCari" placeholder="Cari nama / nomor / kode" value="' + esc(CARI) + '"></div>' +
+    '<div class="chips" style="margin-top:10px">' + Object.keys(filt).map(function (f) {
+      return '<span class="chip' + (f === FILTER ? ' on' : '') + '" data-f="' + f + '">' + f + '</span>';
+    }).join('') + '</div>';
+  html += tampil.length ? tampil.map(function (k) {
+    return '<div class="item"><div class="grow"><div class="nm">' + esc(k.nama) + ' ' + badgeStatus(k.status) + '</div>' +
+      '<div class="sub">' + esc(k.kode) + ' · ' + esc(k.wa) + (k.alasanBatal && k.status === 'Batal' ? ' · alasan: ' + esc(k.alasanBatal) : '') + (k.cvUrl ? ' · <a href="' + esc(k.cvUrl) + '" target="_blank">CV</a>' : '') + '</div></div>' +
+      '<div class="acts">' + (D.url ? '<a class="btn wa sm" href="' + esc(waLink(k.wa, k.status === 'Diundang' && !k.terisiPada ? teksUndangan(k, s) : teksPengingat(k, s))) + '" target="_blank" rel="noopener">' + (k.status === 'Diundang' ? 'Undang' : 'WA') + '</a>' +
+      '<button class="btn ghost sm" onclick="salin(\'' + esc(linkKandidat(k)) + '\')">Link</button>' : '') +
+      '<button class="btn plain sm" onclick="aksiKandidat(\'' + k.id + '\')">⋯</button></div></div>';
+  }).join('') : '<div class="empty">' + (list.length ? 'Tidak ada yang cocok dengan filter.' : 'Belum ada kandidat. Tambahkan nama dan nomor WhatsApp di atas.') + '</div>';
+  return html + '</div>';
+}
+
+function pasangKandidat() {
+  $('#tBtn').onclick = function () {
+    var nama = $('#tNama').value.trim(), wa = $('#tWa').value.trim();
+    if (!nama || !wa) { toast('Isi nama dan nomor WhatsApp', true); return; }
+    this.disabled = true;
+    terapkan(call('apiTambahKandidat', PIN, SEL, [{ nama: nama, wa: wa }])).then(function (d) {
+      if (d.dilewati.length) toast(d.dilewati[0], true);
+      else {
+        var k = kand(d.ditambah[0]);
+        toast('Ditambahkan. Kirim undangan lewat tombol "Undang".');
+        if (k) bukaUndangan(k);
+      }
+    }).catch(function () {});
+  };
+  $('#tWa').onkeydown = function (e) { if (e.key === 'Enter') $('#tBtn').click(); };
+  var c = $('#kCari');
+  c.oninput = function () { CARI = c.value; var pos = c.selectionStart; render(); var c2 = $('#kCari'); c2.focus(); c2.setSelectionRange(pos, pos); };
+  $$('.chip[data-f]').forEach(function (ch) { ch.onclick = function () { FILTER = ch.getAttribute('data-f'); render(); }; });
+}
+
+function bukaUndangan(k) {
+  if (!D.url) return;
+  var s = sesi(k.sesiId);
+  bukaModal('<h2>Kirim undangan ke ' + esc(k.nama) + '</h2><p class="small muted">Pesan WhatsApp sudah disiapkan berisi jadwal dan link pribadi kandidat.</p>' +
+    '<div class="note small" style="white-space:pre-wrap;max-height:240px;overflow:auto">' + esc(teksUndangan(k, s)) + '</div>' +
+    '<div class="row" style="margin-top:12px"><a class="btn wa grow" href="' + esc(waLink(k.wa, teksUndangan(k, s))) + '" target="_blank" rel="noopener" onclick="setTimeout(tutupModal,300)">Buka WhatsApp</a>' +
+    '<button class="btn ghost" onclick="salin(\'' + esc(linkKandidat(k)) + '\')">Salin link</button><button class="btn plain" onclick="tutupModal()">Nanti</button></div>');
+}
+
+function tambahBanyak() {
+  var m = bukaModal('<h2>Tambah banyak kandidat</h2><p class="small muted">Satu kandidat per baris: <b>Nama, nomor WhatsApp</b>. Bisa ditempel dari Excel/Sheets (kolom nama lalu nomor).</p>' +
+    '<textarea class="inp" id="bulk" style="min-height:180px" placeholder="Siti Aminah, 081234567890&#10;Rina Marlina, 085712345678"></textarea>' +
+    '<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn plain" onclick="tutupModal()">Batal</button><button class="btn" id="bulkOk">Tambahkan</button></div>');
+  $('#bulkOk', m).onclick = function () {
+    var daftar = $('#bulk', m).value.split(/\n+/).map(function (b) {
+      var p = b.split(/\t|,|;/); var wa = (p.pop() || '').trim(); return { nama: p.join(' ').trim(), wa: wa };
+    }).filter(function (x) { return x.nama || x.wa; });
+    if (!daftar.length) return;
+    this.disabled = true;
+    terapkan(call('apiTambahKandidat', PIN, SEL, daftar)).then(function (d) {
+      tutupModal();
+      bukaModal('<h2>' + d.ditambah.length + ' kandidat ditambahkan</h2>' +
+        (d.dilewati.length ? '<div class="note warn small">Dilewati:<br>' + d.dilewati.map(esc).join('<br>') + '</div>' : '') +
+        (d.ditambah.length && D.url ? '<p class="small muted">Kirim undangan satu per satu lewat WhatsApp:</p><button class="btn wa block" onclick="tutupModal();kirimBeruntun(\'undangan\',' + esc(JSON.stringify(d.ditambah)).replace(/"/g, '&quot;') + ')">Mulai kirim undangan</button>' : '') +
+        '<button class="btn plain block" onclick="tutupModal()">Tutup</button>');
+    }).catch(function () { tutupModal(); });
+  };
+}
+
+function kirimBeruntun(jenis, ids) {
+  var s = sesi(SEL);
+  var list = ids ? ids.map(kand).filter(Boolean) : kandSesi().filter(function (k) { return ['Diundang', 'Terisi'].indexOf(k.status) >= 0; });
+  var i = 0;
+  function langkah() {
+    if (i >= list.length) { tutupModal(); toast('Selesai — ' + list.length + ' pesan disiapkan'); return; }
+    var k = list[i], teks = jenis === 'undangan' ? teksUndangan(k, s) : teksPengingat(k, s);
+    var m = bukaModal('<div class="step">' + (jenis === 'undangan' ? 'Undangan' : 'Pengingat') + ' ' + (i + 1) + ' dari ' + list.length + '</div>' +
+      '<h2>' + esc(k.nama) + '</h2><div class="small muted">' + esc(k.wa) + ' · ' + badgeStatus(k.status) + '</div>' +
+      '<div class="note small" style="white-space:pre-wrap;max-height:200px;overflow:auto;margin-top:10px">' + esc(teks) + '</div>' +
+      '<div class="row" style="margin-top:12px"><a class="btn wa grow" id="bWa" href="' + esc(waLink(k.wa, teks)) + '" target="_blank" rel="noopener">Buka WhatsApp</a>' +
+      '<button class="btn ghost" id="bNext">' + (i + 1 < list.length ? 'Berikutnya ›' : 'Selesai') + '</button></div>' +
+      '<button class="btn plain block" onclick="tutupModal()">Berhenti</button>', { kunci: true });
+    $('#bWa', m).onclick = function () { $('#bNext', m).classList.remove('ghost'); };
+    $('#bNext', m).onclick = function () { i++; langkah(); };
+  }
+  if (!list.length) { toast('Tidak ada kandidat untuk dikirimi pesan'); return; }
+  langkah();
+}
+
+function aksiKandidat(id) {
+  var k = kand(id), s = sesi(k.sesiId);
+  var pilihanSesi = D.sesi.map(function (x) { return '<option value="' + x.id + '"' + (x.id === k.sesiId ? ' selected' : '') + '>' + esc(labelSesi(x)) + '</option>'; }).join('');
+  var m = bukaModal('<h2>' + esc(k.nama) + '</h2><div class="small muted">' + esc(k.kode) + ' · ' + badgeStatus(k.status) + '</div>' +
+    '<div class="row" style="margin-top:12px">' +
+    (D.url ? '<a class="btn wa sm" href="' + esc(waLink(k.wa, teksUndangan(k, s))) + '" target="_blank">WA undangan</a><a class="btn wa sm" href="' + esc(waLink(k.wa, teksPengingat(k, s))) + '" target="_blank">WA pengingat</a>' +
+      '<a class="btn ghost sm" href="' + esc(linkKandidat(k)) + '" target="_blank">Buka halaman kandidat</a>' : '') +
+    '<button class="btn ghost sm" id="aData">' + (k.status === 'Selesai' ? 'Lihat penilaian' : 'Lihat data') + '</button>' +
+    (['Diundang', 'Terisi', 'Batal'].indexOf(k.status) >= 0 ? '<button class="btn sm" id="aCi">Check-in sekarang</button>' : '') + '</div>' +
+    '<div class="hr"></div><label class="f">Nama</label><input class="inp" id="eNama" value="' + esc(k.nama) + '">' +
+    '<label class="f">No. WhatsApp</label><input class="inp" id="eWa" value="' + esc(k.wa) + '" inputmode="tel">' +
+    '<label class="f">Sesi interview</label><select class="inp" id="eSesi">' + pilihanSesi + '</select>' +
+    '<div class="row" style="margin-top:14px;justify-content:space-between"><button class="btn danger sm" id="aHapus">Hapus</button>' +
+    '<div class="row"><button class="btn plain" onclick="tutupModal()">Tutup</button><button class="btn" id="aSimpan">Simpan</button></div></div>');
+  $('#aData', m).onclick = function () { tutupModal(); nilai(id); };
+  if ($('#aCi', m)) $('#aCi', m).onclick = function () { tutupModal(); checkin(k.kode); };
+  $('#aSimpan', m).onclick = function () {
+    terapkan(call('apiUbahKandidat', PIN, id, { nama: $('#eNama', m).value, wa: $('#eWa', m).value, sesiId: $('#eSesi', m).value }))
+      .then(function () { tutupModal(); toast('Tersimpan'); }).catch(function () {});
+  };
+  $('#aHapus', m).onclick = function () {
+    tanya('Hapus kandidat?', 'Data <b>' + esc(k.nama) + '</b> beserta penilaiannya akan dihapus dari database. Link pribadinya tidak bisa dipakai lagi.', 'Hapus', true).then(function (ya) {
+      if (ya) terapkan(call('apiHapusKandidat', PIN, id)).then(function () { toast('Kandidat dihapus'); }).catch(function () {});
+    });
+  };
+}
+
+/* ---------------- PENILAIAN ---------------- */
+var NV = null;
+function nilai(id) {
+  bukaModal('<div class="spin"></div>', { lebar: true, kunci: true });
+  call('apiDetail', PIN, id).then(function (r) {
+    var draf = null;
+    try { draf = JSON.parse(ambilLokal('hl_draf_' + id) || 'null'); } catch (e) { draf = null; }
+    var k = r.k;
+    NV = {
+      id: id, k: k,
+      nilai: (r.nilai && r.nilai.nilai) || {}, catatan: (r.nilai && r.nilai.catatan) || {},
+      interviewer: k.interviewer || ambilLokal('hl_interviewer') || '',
+      keputusan: k.keputusan || '', tanggalTrial: k.tanggalTrial || '', produkUji: k.produkUji || ambilLokal('hl_produk') || '',
+      kelebihan: k.kelebihan || '', pengembangan: k.pengembangan || '', rekomendasiShift: k.rekomendasiShift || '', catatanPraktik: k.catatanPraktik || ''
+    };
+    if (draf && k.status !== 'Selesai' && draf.t > (Date.parse((k.selesaiPada || '').replace(' ', 'T')) || 0)) {
+      Object.keys(draf.v).forEach(function (x) { NV[x] = draf.v[x]; });
+    }
+    renderNilai();
+  }).catch(function (e) { tutupModal(); toast(e.message, true); });
+}
+
+function skorBtns(key) {
+  var v = +NV.nilai[key] || 0;
+  return '<div class="score" data-key="' + key + '">' + [1, 2, 3, 4, 5].map(function (n) {
+    return '<button type="button" class="' + (v === n ? 'on' + (n === 1 ? ' low' : '') : '') + '" data-n="' + n + '">' + n + '</button>';
+  }).join('') + '</div>';
+}
+
+function renderNilai() {
+  var k = NV.k, m = $('#mdl .modal');
+  var dataKv = CFG.fields.filter(function (f) { return f.k !== 'nama'; }).filter(function (f) {
+    if (k.belumBekerja === 'Ya' && f.g === 'K' && f.k !== 'belumBekerja') return false;
+    return k[f.k];
+  }).map(function (f) { return '<div>' + esc(f.label) + '</div><div>' + esc(f.k === 'mulaiKerja' ? tglIndo(k[f.k], true) : k[f.k]) + '</div>'; }).join('');
+  var html = '<div class="mh"><div class="no big">' + esc(k.noAntrean || '–') + '</div><div class="grow"><h2 style="margin:0">' + esc(k.nama) + '</h2><div class="small muted">' + esc(k.kode) + ' · ' + badgeStatus(k.status) + '</div></div>' +
+    '<button class="btn plain" onclick="tutupNilai()">✕</button></div><div class="mb">';
+  html += '<details class="data"' + (k.terisiPada ? '' : ' open') + '><summary>Bagian A — Data kandidat</summary>' +
+    (k.terisiPada ? '<div class="kv" style="margin-top:10px">' + dataKv + '</div>' + (k.cvUrl ? '<p><a href="' + esc(k.cvUrl) + '" target="_blank">Buka CV / lampiran</a></p>' : '')
+      : '<div class="note warn" style="margin-top:8px">Kandidat belum mengisi data lewat link-nya. Minta kandidat mengisi dari HP-nya, atau tanyakan langsung saat interview.</div>') + '</details>';
+  html += '<label class="f">Nama interviewer</label><input class="inp" id="nvInterviewer" value="' + esc(NV.interviewer) + '">';
+
+  html += '<div class="sec">BAGIAN B — WAWANCARA</div>';
+  html += CFG.pertanyaan.map(function (q, i) {
+    return '<div class="q"><div class="qt">' + (i + 1) + '. ' + esc(q.q) + '</div><div class="qa"><b>' + esc(q.a) + '</b> — ' + esc(q.cari) + '</div>' + skorBtns(q.k) +
+      '<input class="inp cat" data-cat="' + q.k + '" placeholder="Catatan (opsional)" value="' + esc(NV.catatan[q.k] || '') + '"></div>';
+  }).join('');
+  html += '<div class="sec">BAGIAN B — PENAMPILAN</div>';
+  html += CFG.penampilan.map(function (q) {
+    return '<div class="q"><div class="qt">' + esc(q.a) + '</div><div class="qa">' + esc(q.cari) + '</div>' + skorBtns(q.k) + '</div>';
+  }).join('');
+  html += '<div class="sec">BAGIAN C — TES PRAKTIK LIVE (3–5 MENIT)</div>' +
+    '<p class="small muted">Beri kandidat 1 produk & 2 menit persiapan. Kirim 2 komentar sebagai penonton: pertanyaan ukuran dan "kok mahal?".</p>' +
+    '<label class="f">Produk yang diujikan</label><input class="inp" id="nvProduk" value="' + esc(NV.produkUji) + '">';
+  html += CFG.praktik.map(function (q) {
+    return '<div class="q"><div class="qt">' + esc(q.a) + '</div><div class="qa"><b>5:</b> ' + esc(q.baik) + '<br><b>1:</b> ' + esc(q.kurang) + '</div>' + skorBtns(q.k) + '</div>';
+  }).join('');
+  html += '<label class="f">Catatan praktik</label><textarea class="inp" id="nvCatPraktik">' + esc(NV.catatanPraktik) + '</textarea>';
+
+  html += '<div class="sec">BAGIAN D — KEPUTUSAN</div><div id="nvSum" class="card" style="margin-top:10px"></div>' +
+    '<label class="f">Keputusan interviewer</label><div class="chips" id="nvKep">' + ['Lolos', 'Cadangan', 'Tidak lolos'].map(function (x) {
+      return '<span class="chip' + (NV.keputusan === x ? ' on' : '') + '" data-v="' + x + '">' + x + '</span>';
+    }).join('') + '</div>' +
+    '<div id="nvTrialW"><label class="f">Tanggal trial live</label><input class="inp" type="date" id="nvTrial" value="' + esc(NV.tanggalTrial) + '"></div>' +
+    '<label class="f">Kelebihan kandidat</label><textarea class="inp" id="nvLebih">' + esc(NV.kelebihan) + '</textarea>' +
+    '<label class="f">Hal yang perlu dikembangkan</label><textarea class="inp" id="nvKembang">' + esc(NV.pengembangan) + '</textarea>' +
+    '<label class="f">Rekomendasi shift / jadwal</label><input class="inp" id="nvShift" value="' + esc(NV.rekomendasiShift) + '" placeholder="Contoh: shift malam, Sabtu–Minggu">';
+  html += '</div><div class="mf"><div class="grow small" id="nvFoot"></div><button class="btn ghost" onclick="simpanNilai(false)">Simpan draf</button><button class="btn" onclick="simpanNilai(true)">Selesai & simpan</button></div>';
+  m.innerHTML = html;
+
+  $$('.score', m).forEach(function (box) {
+    box.onclick = function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var key = box.getAttribute('data-key'), n = +b.getAttribute('data-n');
+      NV.nilai[key] = +NV.nilai[key] === n ? '' : n;
+      $$('button', box).forEach(function (x) { var on = +x.getAttribute('data-n') === +NV.nilai[key]; x.className = on ? 'on' + (+NV.nilai[key] === 1 ? ' low' : '') : ''; });
+      perbaruiSum(); drafLokal();
+    };
+  });
+  $$('[data-cat]', m).forEach(function (el) { el.oninput = function () { NV.catatan[el.getAttribute('data-cat')] = el.value; drafLokal(); }; });
+  var peta = { nvInterviewer: 'interviewer', nvProduk: 'produkUji', nvCatPraktik: 'catatanPraktik', nvTrial: 'tanggalTrial', nvLebih: 'kelebihan', nvKembang: 'pengembangan', nvShift: 'rekomendasiShift' };
+  Object.keys(peta).forEach(function (idEl) { $('#' + idEl, m).oninput = function () { NV[peta[idEl]] = this.value; drafLokal(); }; });
+  $$('#nvKep .chip', m).forEach(function (c) {
+    c.onclick = function () {
+      NV.keputusan = c.getAttribute('data-v');
+      $$('#nvKep .chip', m).forEach(function (x) { x.classList.toggle('on', x === c); });
+      perbaruiSum(); drafLokal();
+    };
+  });
+  perbaruiSum();
+}
+
+function perbaruiSum() {
+  var h = hitungSkor(NV.nilai), el = $('#nvSum');
+  if (!el) return;
+  var warna = h.saran === 'Lolos' ? 'var(--green)' : (h.saran === 'Cadangan' ? 'var(--amber)' : 'var(--red)');
+  var namaKritis = h.kritis.map(function (k) { return (CFG.pertanyaan.concat(CFG.praktik).filter(function (q) { return q.k === k; })[0] || {}).a; });
+  el.innerHTML = '<div class="sum"><div class="pct" style="color:' + (h.isi ? warna : 'var(--muted)') + '">' + h.persen + '%</div><div><b>' + h.total + '</b> / ' + h.maks + '</div>' +
+    '<div class="small muted">Wawancara ' + h.wawancara + '/50 · Penampilan ' + h.penampilan + '/15 · Praktik ' + h.praktik + '/30</div></div>' +
+    '<div class="small" style="margin-top:6px">Saran sistem: ' + badgeKeputusan(h.saran) + ' <span class="muted">(≥80% lolos, 60–79% cadangan)</span></div>' +
+    (h.kritis.length ? '<div class="note err small" style="margin-top:8px">Nilai 1 pada <b>' + esc(namaKritis.join(' & ')) + '</b>. Sebaiknya tidak diloloskan meskipun total skornya tinggi.</div>' : '');
+  $('#nvFoot').innerHTML = (h.isi < h.jumlah ? '<span style="color:var(--amber)">' + h.isi + '/' + h.jumlah + ' aspek dinilai</span>' : '<span style="color:var(--green)">Semua aspek dinilai</span>') + ' · <b>' + h.persen + '%</b>';
+  var tw = $('#nvTrialW'); if (tw) tw.style.display = NV.keputusan === 'Lolos' ? '' : 'none';
+}
+
+function drafLokal() {
+  var v = {};
+  ['nilai', 'catatan', 'interviewer', 'keputusan', 'tanggalTrial', 'produkUji', 'kelebihan', 'pengembangan', 'rekomendasiShift', 'catatanPraktik'].forEach(function (x) { v[x] = NV[x]; });
+  simpanLokal('hl_draf_' + NV.id, JSON.stringify({ t: Date.now(), v: v }));
+}
+
+function tutupNilai() {
+  var h = hitungSkor(NV.nilai);
+  if (h.isi && NV.k.status !== 'Selesai') {
+    tanya('Tutup penilaian?', 'Nilai yang sudah diisi tetap tersimpan di perangkat ini sebagai draf. Tekan "Simpan draf" agar tersimpan di database.', 'Tutup').then(function (ya) { if (ya) { tutupModal(); } else nilaiKembali(); });
+  } else tutupModal();
+}
+function nilaiKembali() { bukaModal('', { lebar: true, kunci: true }); renderNilai(); }
+
+function simpanNilai(final) {
+  var h = hitungSkor(NV.nilai);
+  if (final && h.isi < h.jumlah) { toast('Masih ' + (h.jumlah - h.isi) + ' aspek belum dinilai', true); var kos = $$('.score').filter(function (s) { return !$('button.on', s); })[0]; if (kos) kos.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  if (final && !NV.keputusan) { toast('Pilih keputusan interviewer', true); $('#nvKep').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  if (final && !String(NV.interviewer).trim()) { toast('Isi nama interviewer', true); $('#nvInterviewer').focus(); return; }
+  simpanLokal('hl_interviewer', NV.interviewer || '');
+  if (NV.produkUji) simpanLokal('hl_produk', NV.produkUji);
+  var p = { nilai: NV.nilai, catatan: NV.catatan };
+  ['interviewer', 'keputusan', 'tanggalTrial', 'produkUji', 'kelebihan', 'pengembangan', 'rekomendasiShift', 'catatanPraktik'].forEach(function (x) { p[x] = NV[x]; });
+  var lanjut = function () {
+    $$('.mf .btn').forEach(function (b) { b.disabled = true; });
+    terapkan(call('apiSimpanNilai', PIN, NV.id, p, final)).then(function () {
+      simpanLokal('hl_draf_' + NV.id, null);
+      if (final) { tutupModal(); toast('Penilaian ' + NV.k.nama + ' tersimpan (' + h.persen + '%)'); }
+      else { $$('.mf .btn').forEach(function (b) { b.disabled = false; }); toast('Draf tersimpan'); }
+    }).catch(function () { $$('.mf .btn').forEach(function (b) { b.disabled = false; }); });
+  };
+  if (final && h.kritis.length && NV.keputusan === 'Lolos') {
+    tanya('Yakin diloloskan?', 'Kandidat mendapat nilai 1 pada aspek kritis (kontrol emosi / respons komentar).', 'Tetap simpan').then(function (ya) {
+      if (ya) { nilaiKembali(); lanjut(); } else nilaiKembali();
+    });
+  } else lanjut();
+}
+
+/* ---------------- TAB REKAP ---------------- */
+function vRekap() {
+  var list = kandSesi().filter(function (k) { return k.status === 'Selesai'; }).sort(function (a, b) { return (+b.persen) - (+a.persen); });
+  function n(x) { return list.filter(function (k) { return k.keputusan === x; }).length; }
+  var html = '<div class="stats" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><b style="color:var(--green)">' + n('Lolos') + '</b><span>Lolos</span></div>' +
+    '<div class="stat"><b style="color:var(--amber)">' + n('Cadangan') + '</b><span>Cadangan</span></div><div class="stat"><b style="color:var(--red)">' + n('Tidak lolos') + '</b><span>Tidak lolos</span></div></div>';
+  html += '<div class="card"><h3>Hasil interview sesi ini</h3>';
+  if (!list.length) return html + '<div class="empty">Belum ada kandidat yang selesai dinilai.</div></div>';
+  html += '<table class="tbl"><tr><th>No</th><th>Nama</th><th class="hide-sm">Skor</th><th>%</th><th>Keputusan</th><th></th></tr>' + list.map(function (k) {
+    return '<tr><td>' + esc(k.noAntrean) + '</td><td><b>' + esc(k.nama) + '</b><div class="sub">' + esc(k.interviewer || '') + (k.hasilDikirim ? ' · ✓ hasil terkirim' : '') + '</div></td>' +
+      '<td class="hide-sm">' + esc(k.totalSkor) + '/95</td><td><b>' + esc(k.persen) + '%</b></td><td>' + badgeKeputusan(k.keputusan) + '</td>' +
+      '<td><div class="acts"><button class="btn ghost sm" onclick="nilai(\'' + k.id + '\')">Lihat</button>' +
+      '<button class="btn ghost sm" onclick="buatPdf(\'' + k.id + '\', this)">' + (k.pdfUrl ? 'PDF ✓' : 'PDF') + '</button>' +
+      '<a class="btn wa sm" href="' + esc(waLink(k.wa, teksHasil(k))) + '" target="_blank" rel="noopener" onclick="tandaiHasil(\'' + k.id + '\')">WA hasil</a></div></td></tr>';
+  }).join('') + '</table><p class="small muted">Data lengkap juga tersimpan di Google Sheet "Kandidat". PDF tersimpan di folder Drive "Rekrutmen Host Live".</p></div>';
+  return html;
+}
+function buatPdf(id, btn) {
+  var k = kand(id);
+  if (k.pdfUrl) { window.open(k.pdfUrl, '_blank'); return; }
+  var w = window.open('', '_blank');
+  btn.disabled = true; btn.textContent = 'Membuat…';
+  call('apiPdf', PIN, id).then(function (r) {
+    if (w) w.location.href = r.url; else window.open(r.url, '_blank');
+    muatUlang(true); toast('PDF tersimpan di Google Drive');
+  }).catch(function (e) { if (w) w.close(); btn.disabled = false; btn.textContent = 'PDF'; toast(e.message, true); });
+}
+function tandaiHasil(id) { call('apiTandaiHasil', PIN, id).then(function (d) { setData(d); }).catch(function () {}); }
+
+/* ---------------- TAB SESI ---------------- */
+function vSesi() {
+  var html = '<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Semua sesi interview</h3><button class="btn sm" onclick="formSesi()">+ Sesi baru</button></div>';
+  if (!(D.sesi || []).length) return html + '<div class="empty">Belum ada sesi.</div></div>';
+  html += D.sesi.map(function (s) {
+    var list = kandSesi(s.id), sel = list.filter(function (k) { return k.status === 'Selesai'; }).length;
+    return '<div class="item"><div class="grow"><div class="nm">' + esc(s.nama) + ' ' + (s.tanggal === D.hariIni ? '<span class="badge b-gold">Hari ini</span>' : '') + (s.status === 'Selesai' ? ' <span class="badge b-gray">Ditutup</span>' : '') + '</div>' +
+      '<div class="sub">' + esc(tglIndo(s.tanggal)) + ' · ' + esc(jamRange(s)) + ' · ' + list.length + ' kandidat' + (s.kuota ? '/' + esc(s.kuota) : '') + ' · ' + sel + ' selesai</div></div>' +
+      '<div class="acts"><button class="btn ghost sm" onclick="pilihSesi(\'' + s.id + '\')">Buka</button><button class="btn plain sm" onclick="formSesi(\'' + s.id + '\')">Ubah</button></div></div>';
+  }).join('');
+  return html + '</div>';
+}
+function pilihSesi(id) { SEL = id; simpanLokal('hl_sesi', id); TAB = 'antrean'; render(); }
+
+function formSesi(id) {
+  var s = id ? sesi(id) : { nama: 'Interview Host Live', tanggal: '', jamMulai: '09:00', jamSelesai: '12:00', lokasi: CFG.app.lokasiDefault, mapsUrl: '', kuota: '15', catatan: 'Bawa CV dan berpakaian rapi.', status: 'Aktif' };
+  var m = bukaModal('<h2>' + (id ? 'Ubah sesi' : 'Sesi interview baru') + '</h2>' +
+    '<label class="f">Nama sesi</label><input class="inp" id="sNama" value="' + esc(s.nama) + '">' +
+    '<div class="row"><div class="grow"><label class="f">Tanggal</label><input class="inp" type="date" id="sTgl" value="' + esc(s.tanggal) + '"></div>' +
+    '<div style="flex:1"><label class="f">Mulai</label><input class="inp" type="time" id="sMulai" value="' + esc(s.jamMulai) + '"></div>' +
+    '<div style="flex:1"><label class="f">Selesai</label><input class="inp" type="time" id="sSelesai" value="' + esc(s.jamSelesai) + '"></div></div>' +
+    '<label class="f">Lokasi</label><input class="inp" id="sLok" value="' + esc(s.lokasi) + '">' +
+    '<label class="f">Link Google Maps (opsional)</label><input class="inp" id="sMaps" value="' + esc(s.mapsUrl) + '" placeholder="Kosongkan untuk memakai alamat kantor">' +
+    '<div class="row"><div style="flex:1"><label class="f">Kuota kandidat</label><input class="inp" type="number" id="sKuota" value="' + esc(s.kuota) + '"></div>' +
+    '<div style="flex:1"><label class="f">Status</label><select class="inp" id="sStatus"><option' + (s.status !== 'Selesai' ? ' selected' : '') + '>Aktif</option><option' + (s.status === 'Selesai' ? ' selected' : '') + ' value="Selesai">Selesai (ditutup)</option></select></div></div>' +
+    '<label class="f">Catatan untuk kandidat</label><textarea class="inp" id="sCat">' + esc(s.catatan) + '</textarea>' +
+    '<div class="row" style="margin-top:14px;justify-content:space-between">' + (id ? '<button class="btn danger sm" id="sHapus">Hapus sesi</button>' : '<span></span>') +
+    '<div class="row"><button class="btn plain" onclick="tutupModal()">Batal</button><button class="btn" id="sSimpan">Simpan</button></div></div>');
+  $('#sSimpan', m).onclick = function () {
+    var o = { id: id || '', nama: $('#sNama', m).value, tanggal: $('#sTgl', m).value, jamMulai: $('#sMulai', m).value, jamSelesai: $('#sSelesai', m).value,
+      lokasi: $('#sLok', m).value, mapsUrl: $('#sMaps', m).value, kuota: $('#sKuota', m).value, catatan: $('#sCat', m).value, status: $('#sStatus', m).value };
+    if (!o.tanggal) { toast('Isi tanggal sesi', true); return; }
+    this.disabled = true;
+    var sebelum = (D.sesi || []).map(function (x) { return x.id; });
+    terapkan(call('apiSimpanSesi', PIN, o)).then(function (d) {
+      if (!id) { var baru = d.sesi.filter(function (x) { return sebelum.indexOf(x.id) < 0; })[0]; if (baru) { SEL = baru.id; simpanLokal('hl_sesi', SEL); TAB = 'kandidat'; render(); } }
+      tutupModal(); toast('Sesi tersimpan');
+    }).catch(function () { $('#sSimpan', m).disabled = false; });
+  };
+  if (id) $('#sHapus', m).onclick = function () {
+    tanya('Hapus sesi?', 'Sesi hanya bisa dihapus jika belum berisi kandidat.', 'Hapus', true).then(function (ya) {
+      if (ya) terapkan(call('apiHapusSesi', PIN, id)).then(function () { toast('Sesi dihapus'); }).catch(function () {});
+    });
+  };
+}
+
+/* ---------------- AKUN ---------------- */
+function menuAkun() {
+  var m = bukaModal('<h2>Pengaturan</h2>' +
+    '<label class="f">Ganti PIN</label><div class="row"><input class="inp grow" id="pinBaru" type="password" inputmode="numeric" placeholder="PIN baru (4–10 angka)"><button class="btn" id="pinOk">Simpan</button></div>' +
+    '<div class="hr"></div><p class="small muted">Data tersimpan di Google Sheet milik HRD. Penilaian yang belum disimpan tetap ada sebagai draf di perangkat ini.</p>' +
+    '<div class="row" style="justify-content:space-between"><button class="btn danger" onclick="keluar()">Keluar</button><button class="btn plain" onclick="tutupModal()">Tutup</button></div>');
+  $('#pinOk', m).onclick = function () {
+    var baru = $('#pinBaru', m).value.trim();
+    call('apiGantiPin', PIN, baru).then(function () {
+      PIN = baru; if (ambilLokal('hl_pin')) simpanLokal('hl_pin', baru); tutupModal(); toast('PIN diganti');
+    }).catch(function (e) { toast(e.message, true); });
+  };
+}
+
+/* ---------------- MULAI ---------------- */
+siap(function () {
+  var pin = ambilLokal('hl_pin');
+  if (pin) {
+    call('apiData', pin).then(function (d) { PIN = pin; mulai(d); }).catch(function () { simpanLokal('hl_pin', null); tampilLogin(); });
+  } else tampilLogin();
+});
+</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}</script>
+</body>
+</html>

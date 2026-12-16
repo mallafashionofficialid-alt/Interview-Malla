@@ -1,0 +1,25 @@
+{
+  "name": "Panel HR — Interview Host Live",
+  "short_name": "Interview HL",
+  "description": "Panel HR rekrutmen host live PT Maha Mode Indonesia",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F3EC",
+  "theme_color": "#A9822F",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
