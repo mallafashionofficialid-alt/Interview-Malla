@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<title>Interview Host Live — Malla Official</title>
+<title>Interview — Malla Official</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#A9822F">
 <link rel="icon" type="image/svg+xml" href="kandidat-icon.svg">
@@ -133,7 +133,7 @@ function siap(fn) {
   function pakai(c) { c.url = base; c.frontUrl = base; CFG = c; }
   var cache = null;
   try { cache = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { cache = null; }
-  if (cache) {
+  if (cache && cache.posisi) {
     pakai(cache); fn();
     call('apiConfig').then(function (c) { simpanLokal(key, JSON.stringify(c)); }).catch(function () {});
     return;
@@ -185,17 +185,23 @@ function salin(teks) {
 }
 function simpanLokal(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
 function ambilLokal(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-function hitungSkor(n) {
-  n = n || {};
+/* Konfigurasi posisi (isian, pertanyaan, tes praktik). Data lama tanpa posisi = Host Live. */
+function POS(id) {
+  var l = CFG.posisi || [];
+  return l.filter(function (x) { return x.id === id; })[0] || l.filter(function (x) { return x.id === 'host'; })[0] || l[0];
+}
+function hitungSkor(n, P) {
+  n = n || {}; P = P || POS();
   function jml(list) { var t = 0, isi = 0; list.forEach(function (x) { var v = +n[x.k] || 0; t += v; if (v) isi++; }); return { t: t, isi: isi }; }
-  var w = jml(CFG.pertanyaan), p = jml(CFG.penampilan), c = jml(CFG.praktik);
-  var total = w.t + p.t + c.t, jumlah = CFG.pertanyaan.length + CFG.penampilan.length + CFG.praktik.length;
+  var w = jml(P.pertanyaan), p = jml(P.penampilan), c = jml(P.praktik);
+  var total = w.t + p.t + c.t, jumlah = P.pertanyaan.length + P.penampilan.length + P.praktik.length;
   var persen = Math.round(total / (jumlah * 5) * 1000) / 10;
   return {
     wawancara: w.t, penampilan: p.t, praktik: c.t, total: total, maks: jumlah * 5, persen: persen,
+    maksW: P.pertanyaan.length * 5, maksP: P.penampilan.length * 5, maksC: P.praktik.length * 5,
     isi: w.isi + p.isi + c.isi, jumlah: jumlah,
     saran: persen >= CFG.ambang.lolos ? 'Lolos' : (persen >= CFG.ambang.cadangan ? 'Cadangan' : 'Tidak lolos'),
-    kritis: CFG.kritis.filter(function (k) { return +n[k] === 1; })
+    kritis: P.kritis.filter(function (k) { return +n[k] === 1; })
   };
 }
 function badgeStatus(st) {
@@ -247,12 +253,12 @@ function muat() {
 }
 
 function kartuJadwal() {
-  var s = ST.s;
+  var s = ST.s, P = POS(ST.k.posisi);
   if (!s) return '<div class="card"><div class="note warn">Jadwal interview Anda sedang diatur ulang oleh HRD.</div></div>';
   return '<div class="card hero">' +
     '<div class="lbl">Undangan interview</div>' +
     '<h2>Halo, ' + esc((ST.k.nama || '').split(' ')[0]) + '!</h2>' +
-    '<div class="muted small">Posisi: <b>Host Live Streaming</b> — Malla Official</div>' +
+    '<div class="muted small">Posisi: <b>' + esc(P.nama) + '</b> — Malla Official</div>' +
     '<div class="jadwal">' +
     '<div class="ic">📅</div><div><b>' + esc(tglIndo(s.tanggal)) + '</b></div>' +
     '<div class="ic">⏰</div><div>' + esc(jamRange(s)) + '</div>' +
@@ -297,8 +303,7 @@ function tiket() {
     '<div class="hr"></div><b>Yang perlu disiapkan</b>' +
     '<ul class="small" style="padding-left:18px;margin:6px 0 0">' +
     '<li>Datang 15 menit sebelum jam interview.</li>' +
-    '<li>Berpakaian rapi dan sopan; Anda akan diminta simulasi live 3–5 menit di depan kamera.</li>' +
-    '<li>Lihat akun TikTok/Shopee Malla Official agar mengenal produknya.</li>' +
+    POS(ST.k.posisi).persiapan.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') +
     '<li>Simpan tiket ini (screenshot) atau buka kembali link ini saat tiba.</li></ul>' +
     '<div class="row" style="margin-top:14px"><button class="btn ghost grow" onclick="ubahData()">Ubah data</button>' +
     '<button class="btn plain" onclick="tidakHadir()">Tidak bisa hadir?</button></div></div>';
@@ -338,13 +343,14 @@ function inputField(f) {
 }
 
 function formulir() {
-  var g = {};
-  CFG.fields.forEach(function (f) { (g[f.g] = g[f.g] || []).push(f); });
+  var g = {}, P = POS(ST.k.posisi);
+  P.fields.forEach(function (f) { (g[f.g] = g[f.g] || []).push(f); });
   var html = '<div class="card"><h2>' + (ST.k.terisiPada ? 'Ubah data Anda' : 'Lengkapi data & konfirmasi kehadiran') + '</h2>' +
     '<p class="small muted" style="margin:0">Isi sebelum hari interview agar proses di lokasi lebih cepat. Tanda <span style="color:var(--red)">*</span> wajib diisi.</p><form id="frm" novalidate>';
-  ['A', 'L', 'K', 'T'].forEach(function (key) {
-    html += '<div class="grp" data-grp="' + key + '"><h4>' + esc(CFG.groups[key]) + '</h4>';
-    if (key === 'K') html += '<div class="small muted" id="kerjaNote">Wajib diisi jika Anda belum pernah menjadi host live. Jika sudah pernah, isi pekerjaan lain selain host live (bila ada).</div>';
+  ['A', 'P', 'K', 'T'].forEach(function (key) {
+    if (!g[key]) return;
+    html += '<div class="grp" data-grp="' + key + '"><h4>' + esc(P.groups[key]) + '</h4>';
+    if (key === 'K') html += '<div class="small muted" id="kerjaNote">' + esc(P.catatanKerja) + '</div>';
     html += g[key].map(inputField).join('') + '</div>';
   });
   html += '<div class="grp"><h4>CV / lampiran (opsional)</h4>' +
@@ -361,7 +367,7 @@ function formulir() {
 
 function nilaiForm() {
   var d = {};
-  CFG.fields.forEach(function (f) {
+  POS(ST.k.posisi).fields.forEach(function (f) {
     var el = $('#f_' + f.k);
     if (!el) return;
     if (f.type === 'check') d[f.k] = el.checked ? 'Ya' : '';
@@ -372,14 +378,14 @@ function nilaiForm() {
 }
 
 function aturKondisi() {
-  var d = nilaiForm();
-  var pernah = d.pengalamanLive && d.pengalamanLive !== 'Belum pernah';
-  var belum = d.pengalamanLive === 'Belum pernah';
-  ['platform', 'brandDibawakan', 'kategoriProduk'].forEach(function (k) {
-    var w = $('[data-wrap="' + k + '"]'); if (w) w.style.display = pernah ? '' : 'none';
+  var d = nilaiForm(), P = POS(ST.k.posisi), kunci = P.kunciPengalaman;
+  var pernah = d[kunci] && d[kunci] !== 'Belum pernah';
+  var belum = d[kunci] === 'Belum pernah';
+  P.fields.filter(function (f) { return f.ikut; }).forEach(function (f) {
+    var w = $('[data-wrap="' + f.k + '"]'); if (w) w.style.display = pernah ? '' : 'none';
   });
   var tanpaKerja = d.belumBekerja === 'Ya';
-  CFG.fields.filter(function (f) { return f.g === 'K' && f.k !== 'belumBekerja'; }).forEach(function (f) {
+  P.fields.filter(function (f) { return f.g === 'K' && f.k !== 'belumBekerja'; }).forEach(function (f) {
     var w = $('[data-wrap="' + f.k + '"]'); if (w) w.style.display = tanpaKerja ? 'none' : '';
   });
   $$('[data-cond="kerja"]').forEach(function (s) { s.style.display = belum && !tanpaKerja ? '' : 'none'; });
@@ -401,10 +407,11 @@ function pasangForm() {
 }
 
 function validasiLokal(d) {
-  var err = [], pernah = d.pengalamanLive && d.pengalamanLive !== 'Belum pernah';
-  var wajibKerja = d.pengalamanLive === 'Belum pernah' && d.belumBekerja !== 'Ya';
+  var P = POS(ST.k.posisi), kunci = P.kunciPengalaman;
+  var err = [], pernah = d[kunci] && d[kunci] !== 'Belum pernah';
+  var wajibKerja = d[kunci] === 'Belum pernah' && d.belumBekerja !== 'Ya';
   $$('.inp.bad').forEach(function (el) { el.classList.remove('bad'); });
-  CFG.fields.forEach(function (f) {
+  P.fields.forEach(function (f) {
     var wajib = f.req === 1 || (f.req === 'live' && pernah) || (f.req === 'kerja' && wajibKerja);
     if (wajib && !String(d[f.k] || '').trim()) {
       err.push(f.label);

@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <script>(function(){var q=location.search;if(/[?&]t=/.test(q))location.replace('kandidat.html'+q);else if(/[?&]p=layar/.test(q))location.replace('layar.html'+q);})();</script>
-<title>Panel HR — Interview Host Live</title>
+<title>Panel HR — Rekrutmen Malla Official</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#A9822F">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -157,7 +157,7 @@ function siap(fn) {
   function pakai(c) { c.url = base; c.frontUrl = base; CFG = c; }
   var cache = null;
   try { cache = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { cache = null; }
-  if (cache) {
+  if (cache && cache.posisi) {
     pakai(cache); fn();
     call('apiConfig').then(function (c) { simpanLokal(key, JSON.stringify(c)); }).catch(function () {});
     return;
@@ -209,17 +209,23 @@ function salin(teks) {
 }
 function simpanLokal(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
 function ambilLokal(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-function hitungSkor(n) {
-  n = n || {};
+/* Konfigurasi posisi (isian, pertanyaan, tes praktik). Data lama tanpa posisi = Host Live. */
+function POS(id) {
+  var l = CFG.posisi || [];
+  return l.filter(function (x) { return x.id === id; })[0] || l.filter(function (x) { return x.id === 'host'; })[0] || l[0];
+}
+function hitungSkor(n, P) {
+  n = n || {}; P = P || POS();
   function jml(list) { var t = 0, isi = 0; list.forEach(function (x) { var v = +n[x.k] || 0; t += v; if (v) isi++; }); return { t: t, isi: isi }; }
-  var w = jml(CFG.pertanyaan), p = jml(CFG.penampilan), c = jml(CFG.praktik);
-  var total = w.t + p.t + c.t, jumlah = CFG.pertanyaan.length + CFG.penampilan.length + CFG.praktik.length;
+  var w = jml(P.pertanyaan), p = jml(P.penampilan), c = jml(P.praktik);
+  var total = w.t + p.t + c.t, jumlah = P.pertanyaan.length + P.penampilan.length + P.praktik.length;
   var persen = Math.round(total / (jumlah * 5) * 1000) / 10;
   return {
     wawancara: w.t, penampilan: p.t, praktik: c.t, total: total, maks: jumlah * 5, persen: persen,
+    maksW: P.pertanyaan.length * 5, maksP: P.penampilan.length * 5, maksC: P.praktik.length * 5,
     isi: w.isi + p.isi + c.isi, jumlah: jumlah,
     saran: persen >= CFG.ambang.lolos ? 'Lolos' : (persen >= CFG.ambang.cadangan ? 'Cadangan' : 'Tidak lolos'),
-    kritis: CFG.kritis.filter(function (k) { return +n[k] === 1; })
+    kritis: P.kritis.filter(function (k) { return +n[k] === 1; })
   };
 }
 function badgeStatus(st) {
@@ -268,7 +274,7 @@ var LOGO = 'logo.png';
 function tampilLogin(pesan) {
   $('#root').innerHTML =
     '<div class="login"><div class="center"><img src="' + LOGO + '" style="width:110px"><div style="font-family:Georgia,serif;font-weight:700;font-size:19px;margin-top:6px">Panel HR</div>' +
-    '<div class="muted small">Interview Host Live — PT Maha Mode Indonesia</div></div>' +
+    '<div class="muted small">Rekrutmen Karyawan — PT Maha Mode Indonesia</div></div>' +
     '<div class="card"><label class="f" for="pin">PIN</label><input class="inp pinput" id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="10">' +
     '<label class="row small" style="margin-top:10px;gap:8px"><input type="checkbox" id="ingat" checked> Ingat di perangkat ini</label>' +
     (pesan ? '<div class="note err" style="margin-top:10px">' + esc(pesan) + '</div>' : '') +
@@ -317,13 +323,24 @@ function sesiDefault() {
 function kandSesi(id) { return (D.kandidat || []).filter(function (k) { return k.sesiId === (id || SEL); }); }
 function kand(id) { return (D.kandidat || []).filter(function (k) { return k.id === id; })[0]; }
 function labelSesi(s) { return tglIndo(s.tanggal, true) + ' · ' + s.jamMulai + ' · ' + s.nama + (s.tanggal === D.hariIni ? ' (hari ini)' : ''); }
+function namaPosisiSesi(s) { return s && s.posisi && s.posisi !== 'campur' && POS(s.posisi).id === s.posisi ? POS(s.posisi).nama : 'Beberapa posisi'; }
+function pilihanPosisi(terpilih, denganCampur) {
+  return (denganCampur ? '<option value="campur"' + (!terpilih || terpilih === 'campur' ? ' selected' : '') + '>Beberapa posisi (dipilih per kandidat)</option>' : '') +
+    (CFG.posisi || []).map(function (p) { return '<option value="' + p.id + '"' + (p.id === terpilih ? ' selected' : '') + '>' + esc(p.nama) + '</option>'; }).join('');
+}
+function posisiTambah() {
+  var s = sesi(SEL), simpan = ambilLokal('hl_posisi');
+  if (s && s.posisi && s.posisi !== 'campur') return s.posisi;
+  return simpan && POS(simpan).id === simpan ? simpan : (CFG.posisi[0] || {}).id;
+}
+function badgePosisi(k) { return '<span class="badge b-gray">' + esc(POS(k.posisi).singkat) + '</span>'; }
 function linkKandidat(k) { return CFG.frontUrl ? CFG.frontUrl + 'kandidat.html?t=' + k.token : D.url + '?t=' + k.token; }
 function linkLayar(s) { return CFG.frontUrl ? CFG.frontUrl + 'layar.html?s=' + s.id : D.url + '?p=layar&s=' + s.id; }
 function terapkan(p) { return p.then(function (d) { setData(d); render(); return d; }).catch(function (e) { toast(e.message, true); throw e; }); }
 
 function kerangka() {
   $('#root').innerHTML =
-    '<div class="top"><div class="bar"><img src="' + LOGO + '"><div class="grow"><div class="tt">Panel HR</div><div class="ts">Interview Host Live — PT Maha Mode Indonesia</div></div>' +
+    '<div class="top"><div class="bar"><img src="' + LOGO + '"><div class="grow"><div class="tt">Panel HR</div><div class="ts">Rekrutmen Karyawan — PT Maha Mode Indonesia</div></div>' +
     '<button class="btn plain sm" onclick="muatUlang()" title="Muat ulang">⟳</button><button class="btn plain sm" onclick="menuAkun()">☰</button></div>' +
     '<div class="sesibar"><select class="inp" id="selSesi"></select><button class="btn ghost sm" onclick="formSesi()">+ Sesi</button></div>' +
     '<div class="tabs">' + [['antrean', 'Antrean'], ['kandidat', 'Kandidat'], ['rekap', 'Rekap hasil'], ['sesi', 'Semua sesi']].map(function (t) {
@@ -368,11 +385,11 @@ function vAntrean() {
   if (s.tanggal !== D.hariIni) html += '<div class="note warn" style="margin-top:12px">Sesi ini dijadwalkan ' + esc(tglIndo(s.tanggal)) + ', bukan hari ini.</div>';
 
   html += '<div class="grid two"><div>';
-  html += '<div class="card"><h3>Check-in kandidat</h3><div class="row"><input class="inp grow" id="ciQ" placeholder="Kode booking (HL-xxxxx) atau nama" autocomplete="off" style="flex:1 1 180px">' +
+  html += '<div class="card"><h3>Check-in kandidat</h3><div class="row"><input class="inp grow" id="ciQ" placeholder="Kode booking (mis. HL-xxxxx) atau nama" autocomplete="off" style="flex:1 1 180px">' +
     '<button class="btn" id="ciBtn">Check-in</button></div><div class="small muted" style="margin-top:6px">Atau scan QR tiket kandidat dengan kamera HP — link akan membuka halaman ini.</div><div id="ciList"></div></div>';
 
   html += '<div class="card"><h3>Sedang interview</h3>' + (dipanggil.length ? dipanggil.map(function (k) {
-    return '<div class="item"><div class="no big">' + esc(k.noAntrean) + '</div><div class="grow"><div class="nm">' + esc(k.nama) + '</div><div class="sub">' + esc(k.kode) +
+    return '<div class="item"><div class="no big">' + esc(k.noAntrean) + '</div><div class="grow"><div class="nm">' + esc(k.nama) + '</div><div class="sub">' + esc(k.kode) + ' · ' + esc(POS(k.posisi).singkat) +
       (k.terisiPada ? '' : ' · <span style="color:var(--red)">belum isi data</span>') + '</div></div>' +
       '<div class="acts"><button class="btn sm" onclick="nilai(\'' + k.id + '\')">Nilai</button><button class="btn ghost sm" onclick="setStatus(\'' + k.id + '\',\'Terlewat\')">Tidak di tempat</button></div></div>';
   }).join('') : '<div class="empty">Belum ada kandidat yang dipanggil.</div>') +
@@ -380,7 +397,7 @@ function vAntrean() {
   html += '</div><div>';
 
   html += '<div class="card"><h3>Ruang tunggu (' + menunggu.length + ')</h3>' + (menunggu.length ? menunggu.map(function (k) {
-    return '<div class="item"><div class="no">' + esc(k.noAntrean) + '</div><div class="grow"><div class="nm">' + esc(k.nama) + '</div><div class="sub">Check-in ' + esc((k.checkinPada || '').slice(11, 16)) +
+    return '<div class="item"><div class="no">' + esc(k.noAntrean) + '</div><div class="grow"><div class="nm">' + esc(k.nama) + '</div><div class="sub">' + esc(POS(k.posisi).singkat) + ' · check-in ' + esc((k.checkinPada || '').slice(11, 16)) +
       (k.terisiPada ? '' : ' · <span style="color:var(--red)">belum isi data</span>') + '</div></div>' +
       '<div class="acts"><button class="btn ghost sm" onclick="panggil(\'' + k.id + '\')">Panggil</button></div></div>';
   }).join('') : '<div class="empty">Belum ada kandidat di ruang tunggu.</div>') + '</div>';
@@ -446,22 +463,23 @@ function setStatus(id, st) { terapkan(call('apiSetStatus', PIN, id, st)); }
 
 /* ---------------- TAB KANDIDAT ---------------- */
 function teksUndangan(k, s) {
-  return 'Halo ' + k.nama + ',\n\nTerima kasih telah melamar sebagai *Host Live Streaming* di Malla Official (PT Maha Mode Indonesia).\n\n' +
+  return 'Halo ' + k.nama + ',\n\nTerima kasih telah melamar sebagai *' + POS(k.posisi).nama + '* di Malla Official (PT Maha Mode Indonesia).\n\n' +
     'Anda kami undang interview pada:\n📅 ' + tglIndo(s.tanggal) + '\n⏰ ' + jamRange(s) + '\n📍 ' + (s.lokasi || CFG.app.lokasiDefault) + '\n\n' +
     'Mohon lengkapi data diri dan konfirmasi kehadiran melalui link berikut sebelum hari interview:\n' + linkKandidat(k) + '\n\n' +
     'Setelah mengisi, Anda akan mendapat tiket check-in (QR). Terima kasih.\n\n— HRD PT Maha Mode Indonesia';
 }
 function teksPengingat(k, s) {
   var belum = k.status === 'Diundang';
-  return 'Halo ' + k.nama + ',\n\nMengingatkan jadwal interview *Host Live* Malla Official:\n📅 ' + tglIndo(s.tanggal) + '\n⏰ ' + jamRange(s) + '\n📍 ' + (s.lokasi || CFG.app.lokasiDefault) + '\n\n' +
+  return 'Halo ' + k.nama + ',\n\nMengingatkan jadwal interview *' + POS(k.posisi).nama + '* Malla Official:\n📅 ' + tglIndo(s.tanggal) + '\n⏰ ' + jamRange(s) + '\n📍 ' + (s.lokasi || CFG.app.lokasiDefault) + '\n\n' +
     (belum ? 'Anda *belum mengisi data* dan konfirmasi kehadiran. Mohon segera isi melalui link ini:\n' : 'Tiket check-in Anda ada di link ini (tunjukkan QR ke petugas saat tiba):\n') +
     linkKandidat(k) + '\n\nMohon datang 15 menit lebih awal dan berpakaian rapi. Sampai jumpa!\n\n— HRD PT Maha Mode Indonesia';
 }
 function teksHasil(k) {
-  var awal = 'Halo ' + k.nama + ',\n\nTerima kasih telah mengikuti interview *Host Live Streaming* di Malla Official (PT Maha Mode Indonesia).\n\n';
+  var P = POS(k.posisi), tahap = P.tahap;
+  var awal = 'Halo ' + k.nama + ',\n\nTerima kasih telah mengikuti interview *' + P.nama + '* di Malla Official (PT Maha Mode Indonesia).\n\n';
   var akhir = '\n\n— HRD PT Maha Mode Indonesia';
-  if (k.keputusan === 'Lolos') return awal + 'Selamat, Anda *LOLOS* tahap interview! 🎉\n' + (k.tanggalTrial ? 'Tahap berikutnya adalah *trial live* pada ' + tglIndo(k.tanggalTrial) + '. ' : 'Kami akan segera menghubungi Anda untuk jadwal *trial live*. ') + 'Mohon balas pesan ini untuk konfirmasi.' + akhir;
-  if (k.keputusan === 'Cadangan') return awal + 'Saat ini Anda masuk dalam *daftar cadangan* kami. Kami akan menghubungi Anda kembali bila ada kebutuhan posisi host live dalam waktu dekat.' + akhir;
+  if (k.keputusan === 'Lolos') return awal + 'Selamat, Anda *LOLOS* tahap interview! 🎉\n' + (k.tanggalTrial ? 'Tahap berikutnya adalah *' + tahap + '* pada ' + tglIndo(k.tanggalTrial) + '. ' : 'Kami akan segera menghubungi Anda untuk jadwal *' + tahap + '*. ') + 'Mohon balas pesan ini untuk konfirmasi.' + akhir;
+  if (k.keputusan === 'Cadangan') return awal + 'Saat ini Anda masuk dalam *daftar cadangan* kami. Kami akan menghubungi Anda kembali bila ada kebutuhan posisi ' + P.nama + ' dalam waktu dekat.' + akhir;
   return awal + 'Setelah melalui pertimbangan, kami belum dapat melanjutkan proses Anda pada kesempatan ini. Terima kasih atas waktu dan usaha Anda — semoga sukses untuk langkah selanjutnya.' + akhir;
 }
 
@@ -472,8 +490,10 @@ function vKandidat() {
   var tampil = list.filter(function (k) { return (!filt[FILTER] || filt[FILTER].indexOf(k.status) >= 0) && (!t || (k.nama + ' ' + k.wa + ' ' + k.kode).toLowerCase().indexOf(t) >= 0); })
     .sort(function (a, b) { return a.nama.localeCompare(b.nama); });
   var perluIngat = list.filter(function (k) { return ['Diundang', 'Terisi'].indexOf(k.status) >= 0; });
-  var html = '<div class="card"><h3>Tambah kandidat ke sesi ini</h3><div class="row">' +
+  var html = '<div class="card"><h3>Tambah kandidat ke sesi ini</h3>' +
+    '<div class="small muted" style="margin-bottom:6px">Posisi sesi: <b>' + esc(namaPosisiSesi(s)) + '</b></div><div class="row">' +
     '<input class="inp" id="tNama" placeholder="Nama lengkap" style="flex:2 1 180px"><input class="inp" id="tWa" placeholder="No. WhatsApp (08…)" inputmode="tel" style="flex:1 1 150px">' +
+    '<select class="inp" id="tPos" style="flex:1 1 180px" title="Posisi yang dilamar">' + pilihanPosisi(posisiTambah()) + '</select>' +
     '<button class="btn" id="tBtn">Tambah</button></div>' +
     '<button class="btn plain sm" style="margin-top:6px;padding-left:0" onclick="tambahBanyak()">+ Tambah banyak sekaligus</button>' +
     (s.kuota ? '<div class="small muted">Kuota sesi: ' + list.length + ' / ' + esc(s.kuota) + ' kandidat</div>' : '') + '</div>';
@@ -484,7 +504,7 @@ function vKandidat() {
       return '<span class="chip' + (f === FILTER ? ' on' : '') + '" data-f="' + f + '">' + f + '</span>';
     }).join('') + '</div>';
   html += tampil.length ? tampil.map(function (k) {
-    return '<div class="item"><div class="grow"><div class="nm">' + esc(k.nama) + ' ' + badgeStatus(k.status) + '</div>' +
+    return '<div class="item"><div class="grow"><div class="nm">' + esc(k.nama) + ' ' + badgeStatus(k.status) + ' ' + badgePosisi(k) + '</div>' +
       '<div class="sub">' + esc(k.kode) + ' · ' + esc(k.wa) + (k.alasanBatal && k.status === 'Batal' ? ' · alasan: ' + esc(k.alasanBatal) : '') + (k.cvUrl ? ' · <a href="' + esc(k.cvUrl) + '" target="_blank">CV</a>' : '') + '</div></div>' +
       '<div class="acts">' + (D.url ? '<a class="btn wa sm" href="' + esc(waLink(k.wa, k.status === 'Diundang' && !k.terisiPada ? teksUndangan(k, s) : teksPengingat(k, s))) + '" target="_blank" rel="noopener">' + (k.status === 'Diundang' ? 'Undang' : 'WA') + '</a>' +
       '<button class="btn ghost sm" onclick="salin(\'' + esc(linkKandidat(k)) + '\')">Link</button>' : '') +
@@ -495,10 +515,11 @@ function vKandidat() {
 
 function pasangKandidat() {
   $('#tBtn').onclick = function () {
-    var nama = $('#tNama').value.trim(), wa = $('#tWa').value.trim();
+    var nama = $('#tNama').value.trim(), wa = $('#tWa').value.trim(), pos = $('#tPos').value;
     if (!nama || !wa) { toast('Isi nama dan nomor WhatsApp', true); return; }
     this.disabled = true;
-    terapkan(call('apiTambahKandidat', PIN, SEL, [{ nama: nama, wa: wa }])).then(function (d) {
+    simpanLokal('hl_posisi', pos);
+    terapkan(call('apiTambahKandidat', PIN, SEL, [{ nama: nama, wa: wa, posisi: pos }], pos)).then(function (d) {
       if (d.dilewati.length) toast(d.dilewati[0], true);
       else {
         var k = kand(d.ditambah[0]);
@@ -524,15 +545,19 @@ function bukaUndangan(k) {
 
 function tambahBanyak() {
   var m = bukaModal('<h2>Tambah banyak kandidat</h2><p class="small muted">Satu kandidat per baris: <b>Nama, nomor WhatsApp</b>. Bisa ditempel dari Excel/Sheets (kolom nama lalu nomor).</p>' +
-    '<textarea class="inp" id="bulk" style="min-height:180px" placeholder="Siti Aminah, 081234567890&#10;Rina Marlina, 085712345678"></textarea>' +
+    '<label class="f">Posisi yang dilamar</label><select class="inp" id="bulkPos">' + pilihanPosisi(posisiTambah()) + '</select>' +
+    '<label class="f">Daftar kandidat</label><textarea class="inp" id="bulk" style="min-height:180px" placeholder="Siti Aminah, 081234567890&#10;Rina Marlina, 085712345678"></textarea>' +
     '<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn plain" onclick="tutupModal()">Batal</button><button class="btn" id="bulkOk">Tambahkan</button></div>');
   $('#bulkOk', m).onclick = function () {
     var daftar = $('#bulk', m).value.split(/\n+/).map(function (b) {
       var p = b.split(/\t|,|;/); var wa = (p.pop() || '').trim(); return { nama: p.join(' ').trim(), wa: wa };
     }).filter(function (x) { return x.nama || x.wa; });
     if (!daftar.length) return;
+    var pos = $('#bulkPos', m).value;
+    daftar.forEach(function (x) { x.posisi = pos; });
     this.disabled = true;
-    terapkan(call('apiTambahKandidat', PIN, SEL, daftar)).then(function (d) {
+    simpanLokal('hl_posisi', pos);
+    terapkan(call('apiTambahKandidat', PIN, SEL, daftar, pos)).then(function (d) {
       tutupModal();
       bukaModal('<h2>' + d.ditambah.length + ' kandidat ditambahkan</h2>' +
         (d.dilewati.length ? '<div class="note warn small">Dilewati:<br>' + d.dilewati.map(esc).join('<br>') + '</div>' : '') +
@@ -565,7 +590,7 @@ function kirimBeruntun(jenis, ids) {
 function aksiKandidat(id) {
   var k = kand(id), s = sesi(k.sesiId);
   var pilihanSesi = D.sesi.map(function (x) { return '<option value="' + x.id + '"' + (x.id === k.sesiId ? ' selected' : '') + '>' + esc(labelSesi(x)) + '</option>'; }).join('');
-  var m = bukaModal('<h2>' + esc(k.nama) + '</h2><div class="small muted">' + esc(k.kode) + ' · ' + badgeStatus(k.status) + '</div>' +
+  var m = bukaModal('<h2>' + esc(k.nama) + '</h2><div class="small muted">' + esc(k.kode) + ' · ' + esc(POS(k.posisi).nama) + ' · ' + badgeStatus(k.status) + '</div>' +
     '<div class="row" style="margin-top:12px">' +
     (D.url ? '<a class="btn wa sm" href="' + esc(waLink(k.wa, teksUndangan(k, s))) + '" target="_blank">WA undangan</a><a class="btn wa sm" href="' + esc(waLink(k.wa, teksPengingat(k, s))) + '" target="_blank">WA pengingat</a>' +
       '<a class="btn ghost sm" href="' + esc(linkKandidat(k)) + '" target="_blank">Buka halaman kandidat</a>' : '') +
@@ -573,13 +598,15 @@ function aksiKandidat(id) {
     (['Diundang', 'Terisi', 'Batal'].indexOf(k.status) >= 0 ? '<button class="btn sm" id="aCi">Check-in sekarang</button>' : '') + '</div>' +
     '<div class="hr"></div><label class="f">Nama</label><input class="inp" id="eNama" value="' + esc(k.nama) + '">' +
     '<label class="f">No. WhatsApp</label><input class="inp" id="eWa" value="' + esc(k.wa) + '" inputmode="tel">' +
+    '<label class="f">Posisi yang dilamar</label><select class="inp" id="ePos"' + (k.status === 'Selesai' ? ' disabled' : '') + '>' + pilihanPosisi(POS(k.posisi).id) + '</select>' +
+    (k.status === 'Selesai' ? '<div class="small muted">Sudah dinilai, posisi tidak bisa diubah.</div>' : (k.terisiPada ? '<div class="small muted">Jika posisi diubah, minta kandidat membuka link-nya lagi untuk melengkapi isian khusus posisi baru.</div>' : '')) +
     '<label class="f">Sesi interview</label><select class="inp" id="eSesi">' + pilihanSesi + '</select>' +
     '<div class="row" style="margin-top:14px;justify-content:space-between"><button class="btn danger sm" id="aHapus">Hapus</button>' +
     '<div class="row"><button class="btn plain" onclick="tutupModal()">Tutup</button><button class="btn" id="aSimpan">Simpan</button></div></div>');
   $('#aData', m).onclick = function () { tutupModal(); nilai(id); };
   if ($('#aCi', m)) $('#aCi', m).onclick = function () { tutupModal(); checkin(k.kode); };
   $('#aSimpan', m).onclick = function () {
-    terapkan(call('apiUbahKandidat', PIN, id, { nama: $('#eNama', m).value, wa: $('#eWa', m).value, sesiId: $('#eSesi', m).value }))
+    terapkan(call('apiUbahKandidat', PIN, id, { nama: $('#eNama', m).value, wa: $('#eWa', m).value, sesiId: $('#eSesi', m).value, posisi: $('#ePos', m).value }))
       .then(function () { tutupModal(); toast('Tersimpan'); }).catch(function () {});
   };
   $('#aHapus', m).onclick = function () {
@@ -619,12 +646,12 @@ function skorBtns(key) {
 }
 
 function renderNilai() {
-  var k = NV.k, m = $('#mdl .modal');
-  var dataKv = CFG.fields.filter(function (f) { return f.k !== 'nama'; }).filter(function (f) {
+  var k = NV.k, m = $('#mdl .modal'), P = POS(k.posisi);
+  var dataKv = P.fields.filter(function (f) { return f.k !== 'nama'; }).filter(function (f) {
     if (k.belumBekerja === 'Ya' && f.g === 'K' && f.k !== 'belumBekerja') return false;
     return k[f.k];
   }).map(function (f) { return '<div>' + esc(f.label) + '</div><div>' + esc(f.k === 'mulaiKerja' ? tglIndo(k[f.k], true) : k[f.k]) + '</div>'; }).join('');
-  var html = '<div class="mh"><div class="no big">' + esc(k.noAntrean || '–') + '</div><div class="grow"><h2 style="margin:0">' + esc(k.nama) + '</h2><div class="small muted">' + esc(k.kode) + ' · ' + badgeStatus(k.status) + '</div></div>' +
+  var html = '<div class="mh"><div class="no big">' + esc(k.noAntrean || '–') + '</div><div class="grow"><h2 style="margin:0">' + esc(k.nama) + '</h2><div class="small muted">' + esc(k.kode) + ' · <b>' + esc(P.nama) + '</b> · ' + badgeStatus(k.status) + '</div></div>' +
     '<button class="btn plain" onclick="tutupNilai()">✕</button></div><div class="mb">';
   html += '<details class="data"' + (k.terisiPada ? '' : ' open') + '><summary>Bagian A — Data kandidat</summary>' +
     (k.terisiPada ? '<div class="kv" style="margin-top:10px">' + dataKv + '</div>' + (k.cvUrl ? '<p><a href="' + esc(k.cvUrl) + '" target="_blank">Buka CV / lampiran</a></p>' : '')
@@ -632,18 +659,18 @@ function renderNilai() {
   html += '<label class="f">Nama interviewer</label><input class="inp" id="nvInterviewer" value="' + esc(NV.interviewer) + '">';
 
   html += '<div class="sec">BAGIAN B — WAWANCARA</div>';
-  html += CFG.pertanyaan.map(function (q, i) {
+  html += P.pertanyaan.map(function (q, i) {
     return '<div class="q"><div class="qt">' + (i + 1) + '. ' + esc(q.q) + '</div><div class="qa"><b>' + esc(q.a) + '</b> — ' + esc(q.cari) + '</div>' + skorBtns(q.k) +
       '<input class="inp cat" data-cat="' + q.k + '" placeholder="Catatan (opsional)" value="' + esc(NV.catatan[q.k] || '') + '"></div>';
   }).join('');
-  html += '<div class="sec">BAGIAN B — PENAMPILAN</div>';
-  html += CFG.penampilan.map(function (q) {
+  html += '<div class="sec">BAGIAN B — ' + esc(P.judulSikap) + '</div>';
+  html += P.penampilan.map(function (q) {
     return '<div class="q"><div class="qt">' + esc(q.a) + '</div><div class="qa">' + esc(q.cari) + '</div>' + skorBtns(q.k) + '</div>';
   }).join('');
-  html += '<div class="sec">BAGIAN C — TES PRAKTIK LIVE (3–5 MENIT)</div>' +
-    '<p class="small muted">Beri kandidat 1 produk & 2 menit persiapan. Kirim 2 komentar sebagai penonton: pertanyaan ukuran dan "kok mahal?".</p>' +
-    '<label class="f">Produk yang diujikan</label><input class="inp" id="nvProduk" value="' + esc(NV.produkUji) + '">';
-  html += CFG.praktik.map(function (q) {
+  html += '<div class="sec">BAGIAN C — ' + esc(P.tes.judul) + '</div>' +
+    '<p class="small muted">' + esc(P.tes.petunjuk) + '</p>' +
+    '<label class="f">' + esc(P.tes.labelMateri) + '</label><input class="inp" id="nvProduk" value="' + esc(NV.produkUji) + '">';
+  html += P.praktik.map(function (q) {
     return '<div class="q"><div class="qt">' + esc(q.a) + '</div><div class="qa"><b>5:</b> ' + esc(q.baik) + '<br><b>1:</b> ' + esc(q.kurang) + '</div>' + skorBtns(q.k) + '</div>';
   }).join('');
   html += '<label class="f">Catatan praktik</label><textarea class="inp" id="nvCatPraktik">' + esc(NV.catatanPraktik) + '</textarea>';
@@ -652,7 +679,7 @@ function renderNilai() {
     '<label class="f">Keputusan interviewer</label><div class="chips" id="nvKep">' + ['Lolos', 'Cadangan', 'Tidak lolos'].map(function (x) {
       return '<span class="chip' + (NV.keputusan === x ? ' on' : '') + '" data-v="' + x + '">' + x + '</span>';
     }).join('') + '</div>' +
-    '<div id="nvTrialW"><label class="f">Tanggal trial live</label><input class="inp" type="date" id="nvTrial" value="' + esc(NV.tanggalTrial) + '"></div>' +
+    '<div id="nvTrialW"><label class="f">Tanggal ' + esc(P.tahap) + '</label><input class="inp" type="date" id="nvTrial" value="' + esc(NV.tanggalTrial) + '"></div>' +
     '<label class="f">Kelebihan kandidat</label><textarea class="inp" id="nvLebih">' + esc(NV.kelebihan) + '</textarea>' +
     '<label class="f">Hal yang perlu dikembangkan</label><textarea class="inp" id="nvKembang">' + esc(NV.pengembangan) + '</textarea>' +
     '<label class="f">Rekomendasi shift / jadwal</label><input class="inp" id="nvShift" value="' + esc(NV.rekomendasiShift) + '" placeholder="Contoh: shift malam, Sabtu–Minggu">';
@@ -682,12 +709,12 @@ function renderNilai() {
 }
 
 function perbaruiSum() {
-  var h = hitungSkor(NV.nilai), el = $('#nvSum');
+  var P = POS(NV.k.posisi), h = hitungSkor(NV.nilai, P), el = $('#nvSum');
   if (!el) return;
   var warna = h.saran === 'Lolos' ? 'var(--green)' : (h.saran === 'Cadangan' ? 'var(--amber)' : 'var(--red)');
-  var namaKritis = h.kritis.map(function (k) { return (CFG.pertanyaan.concat(CFG.praktik).filter(function (q) { return q.k === k; })[0] || {}).a; });
+  var namaKritis = h.kritis.map(function (k) { return (P.pertanyaan.concat(P.praktik).filter(function (q) { return q.k === k; })[0] || {}).a; });
   el.innerHTML = '<div class="sum"><div class="pct" style="color:' + (h.isi ? warna : 'var(--muted)') + '">' + h.persen + '%</div><div><b>' + h.total + '</b> / ' + h.maks + '</div>' +
-    '<div class="small muted">Wawancara ' + h.wawancara + '/50 · Penampilan ' + h.penampilan + '/15 · Praktik ' + h.praktik + '/30</div></div>' +
+    '<div class="small muted">Wawancara ' + h.wawancara + '/' + h.maksW + ' · ' + (P.judulSikap === 'PENAMPILAN' ? 'Penampilan' : 'Sikap') + ' ' + h.penampilan + '/' + h.maksP + ' · Praktik ' + h.praktik + '/' + h.maksC + '</div></div>' +
     '<div class="small" style="margin-top:6px">Saran sistem: ' + badgeKeputusan(h.saran) + ' <span class="muted">(≥80% lolos, 60–79% cadangan)</span></div>' +
     (h.kritis.length ? '<div class="note err small" style="margin-top:8px">Nilai 1 pada <b>' + esc(namaKritis.join(' & ')) + '</b>. Sebaiknya tidak diloloskan meskipun total skornya tinggi.</div>' : '');
   $('#nvFoot').innerHTML = (h.isi < h.jumlah ? '<span style="color:var(--amber)">' + h.isi + '/' + h.jumlah + ' aspek dinilai</span>' : '<span style="color:var(--green)">Semua aspek dinilai</span>') + ' · <b>' + h.persen + '%</b>';
@@ -701,7 +728,7 @@ function drafLokal() {
 }
 
 function tutupNilai() {
-  var h = hitungSkor(NV.nilai);
+  var h = hitungSkor(NV.nilai, POS(NV.k.posisi));
   if (h.isi && NV.k.status !== 'Selesai') {
     tanya('Tutup penilaian?', 'Nilai yang sudah diisi tetap tersimpan di perangkat ini sebagai draf. Tekan "Simpan draf" agar tersimpan di database.', 'Tutup').then(function (ya) { if (ya) { tutupModal(); } else nilaiKembali(); });
   } else tutupModal();
@@ -709,7 +736,7 @@ function tutupNilai() {
 function nilaiKembali() { bukaModal('', { lebar: true, kunci: true }); renderNilai(); }
 
 function simpanNilai(final) {
-  var h = hitungSkor(NV.nilai);
+  var P = POS(NV.k.posisi), h = hitungSkor(NV.nilai, P);
   if (final && h.isi < h.jumlah) { toast('Masih ' + (h.jumlah - h.isi) + ' aspek belum dinilai', true); var kos = $$('.score').filter(function (s) { return !$('button.on', s); })[0]; if (kos) kos.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   if (final && !NV.keputusan) { toast('Pilih keputusan interviewer', true); $('#nvKep').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   if (final && !String(NV.interviewer).trim()) { toast('Isi nama interviewer', true); $('#nvInterviewer').focus(); return; }
@@ -726,7 +753,7 @@ function simpanNilai(final) {
     }).catch(function () { $$('.mf .btn').forEach(function (b) { b.disabled = false; }); });
   };
   if (final && h.kritis.length && NV.keputusan === 'Lolos') {
-    tanya('Yakin diloloskan?', 'Kandidat mendapat nilai 1 pada aspek kritis (kontrol emosi / respons komentar).', 'Tetap simpan').then(function (ya) {
+    tanya('Yakin diloloskan?', 'Kandidat mendapat nilai 1 pada aspek kritis (' + esc(h.kritis.map(function (x) { return (P.pertanyaan.concat(P.praktik).filter(function (q) { return q.k === x; })[0] || {}).a; }).join(' / ')) + ').', 'Tetap simpan').then(function (ya) {
       if (ya) { nilaiKembali(); lanjut(); } else nilaiKembali();
     });
   } else lanjut();
@@ -741,12 +768,12 @@ function vRekap() {
   html += '<div class="card"><h3>Hasil interview sesi ini</h3>';
   if (!list.length) return html + '<div class="empty">Belum ada kandidat yang selesai dinilai.</div></div>';
   html += '<table class="tbl"><tr><th>No</th><th>Nama</th><th class="hide-sm">Skor</th><th>%</th><th>Keputusan</th><th></th></tr>' + list.map(function (k) {
-    return '<tr><td>' + esc(k.noAntrean) + '</td><td><b>' + esc(k.nama) + '</b><div class="sub">' + esc(k.interviewer || '') + (k.hasilDikirim ? ' · ✓ hasil terkirim' : '') + '</div></td>' +
-      '<td class="hide-sm">' + esc(k.totalSkor) + '/95</td><td><b>' + esc(k.persen) + '%</b></td><td>' + badgeKeputusan(k.keputusan) + '</td>' +
+    return '<tr><td>' + esc(k.noAntrean) + '</td><td><b>' + esc(k.nama) + '</b><div class="sub">' + esc(POS(k.posisi).singkat) + (k.interviewer ? ' · ' + esc(k.interviewer) : '') + (k.hasilDikirim ? ' · ✓ hasil terkirim' : '') + '</div></td>' +
+      '<td class="hide-sm">' + esc(k.totalSkor) + '/' + hitungSkor({}, POS(k.posisi)).maks + '</td><td><b>' + esc(k.persen) + '%</b></td><td>' + badgeKeputusan(k.keputusan) + '</td>' +
       '<td><div class="acts"><button class="btn ghost sm" onclick="nilai(\'' + k.id + '\')">Lihat</button>' +
       '<button class="btn ghost sm" onclick="buatPdf(\'' + k.id + '\', this)">' + (k.pdfUrl ? 'PDF ✓' : 'PDF') + '</button>' +
       '<a class="btn wa sm" href="' + esc(waLink(k.wa, teksHasil(k))) + '" target="_blank" rel="noopener" onclick="tandaiHasil(\'' + k.id + '\')">WA hasil</a></div></td></tr>';
-  }).join('') + '</table><p class="small muted">Data lengkap juga tersimpan di Google Sheet "Kandidat". PDF tersimpan di folder Drive "Rekrutmen Host Live".</p></div>';
+  }).join('') + '</table><p class="small muted">Data lengkap juga tersimpan di Google Sheet "Kandidat". PDF tersimpan di folder Drive rekrutmen, subfolder "Form Interview".</p></div>';
   return html;
 }
 function buatPdf(id, btn) {
@@ -768,7 +795,7 @@ function vSesi() {
   html += D.sesi.map(function (s) {
     var list = kandSesi(s.id), sel = list.filter(function (k) { return k.status === 'Selesai'; }).length;
     return '<div class="item"><div class="grow"><div class="nm">' + esc(s.nama) + ' ' + (s.tanggal === D.hariIni ? '<span class="badge b-gold">Hari ini</span>' : '') + (s.status === 'Selesai' ? ' <span class="badge b-gray">Ditutup</span>' : '') + '</div>' +
-      '<div class="sub">' + esc(tglIndo(s.tanggal)) + ' · ' + esc(jamRange(s)) + ' · ' + list.length + ' kandidat' + (s.kuota ? '/' + esc(s.kuota) : '') + ' · ' + sel + ' selesai</div></div>' +
+      '<div class="sub">' + esc(namaPosisiSesi(s)) + ' · ' + esc(tglIndo(s.tanggal)) + ' · ' + esc(jamRange(s)) + ' · ' + list.length + ' kandidat' + (s.kuota ? '/' + esc(s.kuota) : '') + ' · ' + sel + ' selesai</div></div>' +
       '<div class="acts"><button class="btn ghost sm" onclick="pilihSesi(\'' + s.id + '\')">Buka</button><button class="btn plain sm" onclick="formSesi(\'' + s.id + '\')">Ubah</button></div></div>';
   }).join('');
   return html + '</div>';
@@ -776,8 +803,11 @@ function vSesi() {
 function pilihSesi(id) { SEL = id; simpanLokal('hl_sesi', id); TAB = 'antrean'; render(); }
 
 function formSesi(id) {
-  var s = id ? sesi(id) : { nama: 'Interview Host Live', tanggal: '', jamMulai: '09:00', jamSelesai: '12:00', lokasi: CFG.app.lokasiDefault, mapsUrl: '', kuota: '15', catatan: 'Bawa CV dan berpakaian rapi.', status: 'Aktif' };
+  var s = id ? sesi(id) : { nama: 'Interview Rekrutmen', posisi: 'campur', tanggal: '', jamMulai: '09:00', jamSelesai: '12:00', lokasi: CFG.app.lokasiDefault, mapsUrl: '', kuota: '15', catatan: 'Bawa CV dan berpakaian rapi.', status: 'Aktif' };
+  function namaOtomatis(pos) { return pos && pos !== 'campur' ? 'Interview ' + POS(pos).singkat : 'Interview Rekrutmen'; }
   var m = bukaModal('<h2>' + (id ? 'Ubah sesi' : 'Sesi interview baru') + '</h2>' +
+    '<label class="f">Posisi</label><select class="inp" id="sPos">' + pilihanPosisi(s.posisi || 'campur', true) + '</select>' +
+    '<div class="small muted">Pilih satu posisi, atau "Beberapa posisi" jika satu sesi berisi kandidat untuk posisi berbeda.</div>' +
     '<label class="f">Nama sesi</label><input class="inp" id="sNama" value="' + esc(s.nama) + '">' +
     '<div class="row"><div class="grow"><label class="f">Tanggal</label><input class="inp" type="date" id="sTgl" value="' + esc(s.tanggal) + '"></div>' +
     '<div style="flex:1"><label class="f">Mulai</label><input class="inp" type="time" id="sMulai" value="' + esc(s.jamMulai) + '"></div>' +
@@ -789,8 +819,12 @@ function formSesi(id) {
     '<label class="f">Catatan untuk kandidat</label><textarea class="inp" id="sCat">' + esc(s.catatan) + '</textarea>' +
     '<div class="row" style="margin-top:14px;justify-content:space-between">' + (id ? '<button class="btn danger sm" id="sHapus">Hapus sesi</button>' : '<span></span>') +
     '<div class="row"><button class="btn plain" onclick="tutupModal()">Batal</button><button class="btn" id="sSimpan">Simpan</button></div></div>');
+  $('#sPos', m).onchange = function () {
+    var nm = $('#sNama', m), lama = (CFG.posisi || []).map(function (p) { return namaOtomatis(p.id); }).concat([namaOtomatis('campur'), 'Interview Host Live', '']);
+    if (lama.indexOf(nm.value.trim()) >= 0) nm.value = namaOtomatis(this.value);
+  };
   $('#sSimpan', m).onclick = function () {
-    var o = { id: id || '', nama: $('#sNama', m).value, tanggal: $('#sTgl', m).value, jamMulai: $('#sMulai', m).value, jamSelesai: $('#sSelesai', m).value,
+    var o = { id: id || '', posisi: $('#sPos', m).value, nama: $('#sNama', m).value, tanggal: $('#sTgl', m).value, jamMulai: $('#sMulai', m).value, jamSelesai: $('#sSelesai', m).value,
       lokasi: $('#sLok', m).value, mapsUrl: $('#sMaps', m).value, kuota: $('#sKuota', m).value, catatan: $('#sCat', m).value, status: $('#sStatus', m).value };
     if (!o.tanggal) { toast('Isi tanggal sesi', true); return; }
     this.disabled = true;

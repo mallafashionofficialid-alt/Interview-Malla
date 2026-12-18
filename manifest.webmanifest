@@ -1,7 +1,7 @@
 {
-  "name": "Panel HR — Interview Host Live",
-  "short_name": "Interview HL",
-  "description": "Panel HR rekrutmen host live PT Maha Mode Indonesia",
+  "name": "Panel HR — Rekrutmen Malla Official",
+  "short_name": "Rekrutmen HR",
+  "description": "Panel HR rekrutmen karyawan PT Maha Mode Indonesia (semua posisi)",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

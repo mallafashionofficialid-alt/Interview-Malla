@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<title>Layar Antrean — Interview Host Live</title>
+<title>Layar Antrean — Rekrutmen Malla Official</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#A9822F">
 <link rel="icon" type="image/svg+xml" href="layar-icon.svg">
@@ -112,7 +112,7 @@ body{background:#14110C;color:#fff;min-height:100vh;overflow:hidden}
 </head>
 <body>
 <div class="ly">
-  <div class="hd"><img src="logo.png"><div><div class="t1">PT MAHA MODE INDONESIA</div><div class="t2" id="sesiNama">Interview Host Live</div></div>
+  <div class="hd"><img src="logo.png"><div><div class="t1">PT MAHA MODE INDONESIA</div><div class="t2" id="sesiNama">Interview Rekrutmen</div></div>
     <div class="clock"><b id="jam">--:--</b><span id="tgl"></span></div></div>
   <div class="mid">
     <div class="now" id="now"><div class="lbl">Nomor dipanggil</div><div class="num" id="num">–</div><div class="nm" id="nm"></div><div class="go" id="go">Mohon menunggu, interview akan segera dimulai</div></div>
@@ -142,7 +142,7 @@ function siap(fn) {
   function pakai(c) { c.url = base; c.frontUrl = base; CFG = c; }
   var cache = null;
   try { cache = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { cache = null; }
-  if (cache) {
+  if (cache && cache.posisi) {
     pakai(cache); fn();
     call('apiConfig').then(function (c) { simpanLokal(key, JSON.stringify(c)); }).catch(function () {});
     return;
@@ -194,17 +194,23 @@ function salin(teks) {
 }
 function simpanLokal(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
 function ambilLokal(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-function hitungSkor(n) {
-  n = n || {};
+/* Konfigurasi posisi (isian, pertanyaan, tes praktik). Data lama tanpa posisi = Host Live. */
+function POS(id) {
+  var l = CFG.posisi || [];
+  return l.filter(function (x) { return x.id === id; })[0] || l.filter(function (x) { return x.id === 'host'; })[0] || l[0];
+}
+function hitungSkor(n, P) {
+  n = n || {}; P = P || POS();
   function jml(list) { var t = 0, isi = 0; list.forEach(function (x) { var v = +n[x.k] || 0; t += v; if (v) isi++; }); return { t: t, isi: isi }; }
-  var w = jml(CFG.pertanyaan), p = jml(CFG.penampilan), c = jml(CFG.praktik);
-  var total = w.t + p.t + c.t, jumlah = CFG.pertanyaan.length + CFG.penampilan.length + CFG.praktik.length;
+  var w = jml(P.pertanyaan), p = jml(P.penampilan), c = jml(P.praktik);
+  var total = w.t + p.t + c.t, jumlah = P.pertanyaan.length + P.penampilan.length + P.praktik.length;
   var persen = Math.round(total / (jumlah * 5) * 1000) / 10;
   return {
     wawancara: w.t, penampilan: p.t, praktik: c.t, total: total, maks: jumlah * 5, persen: persen,
+    maksW: P.pertanyaan.length * 5, maksP: P.penampilan.length * 5, maksC: P.praktik.length * 5,
     isi: w.isi + p.isi + c.isi, jumlah: jumlah,
     saran: persen >= CFG.ambang.lolos ? 'Lolos' : (persen >= CFG.ambang.cadangan ? 'Cadangan' : 'Tidak lolos'),
-    kritis: CFG.kritis.filter(function (k) { return +n[k] === 1; })
+    kritis: P.kritis.filter(function (k) { return +n[k] === 1; })
   };
 }
 function badgeStatus(st) {
