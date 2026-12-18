@@ -654,7 +654,17 @@ function renderNilai() {
   var dataKv = P.fields.filter(function (f) { return f.k !== 'nama'; }).filter(function (f) {
     if (k.belumBekerja === 'Ya' && f.g === 'K' && f.k !== 'belumBekerja') return false;
     return k[f.k];
-  }).map(function (f) { return '<div>' + esc(f.label) + '</div><div>' + esc(f.k === 'mulaiKerja' ? tglIndo(k[f.k], true) : k[f.k]) + '</div>'; }).join('');
+  }).map(function (f) {
+    if (f.type === 'riwayat') {
+      var isi = String(k[f.k]).split('\n').filter(function (x) { return x.trim(); }).map(function (x, i) {
+        var p = x.split(' | ');
+        return '<div style="margin-bottom:4px"><b>' + (i + 1) + '. ' + esc(p[0] || '-') + '</b>' + (p[1] ? ' — ' + esc(p[1]) : '') +
+          '<br><span class="small muted">' + esc(p[2] || '-') + ' · Gaji ' + esc(p[3] || '-') + '</span></div>';
+      }).join('');
+      return '<div>' + esc(f.label) + '</div><div>' + isi + '</div>';
+    }
+    return '<div>' + esc(f.label) + '</div><div>' + esc(f.k === 'mulaiKerja' ? tglIndo(k[f.k], true) : k[f.k]) + '</div>';
+  }).join('');
   var html = '<div class="mh"><div class="no big">' + esc(k.noAntrean || '–') + '</div><div class="grow"><h2 style="margin:0">' + esc(k.nama) + '</h2><div class="small muted">' + esc(k.kode) + ' · <b>' + esc(P.nama) + '</b> · ' + badgeStatus(k.status) + '</div></div>' +
     '<button class="btn plain" onclick="tutupNilai()">✕</button></div><div class="mb">';
   html += '<details class="data"' + (k.terisiPada ? '' : ' open') + '><summary>Bagian A — Data kandidat</summary>' +

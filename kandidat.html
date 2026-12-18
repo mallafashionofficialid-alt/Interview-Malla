@@ -98,6 +98,13 @@ textarea.inp{min-height:76px;resize:vertical}
 .giliran{background:var(--gold);color:#fff;border-radius:16px;padding:22px 16px;text-align:center;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 10px rgba(169,130,47,.18)}}
 .file-pill{display:flex;align-items:center;gap:10px;border:1px dashed #CFC6B3;border-radius:10px;padding:10px 12px;background:#fff}
+.rw-box{border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;background:var(--cream);margin-top:10px}
+.rw-head{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:14px;color:var(--gold-d)}
+.rw-box label.f{margin-top:8px}
+.rw-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rw-rp{position:relative}
+.rw-rp span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:600}
+.rw-rp .inp{padding-left:38px}
 </style>
 </head>
 <body>
@@ -320,6 +327,7 @@ function inputField(f) {
   var v = ST.k[f.k] || '';
   var wajib = f.req === 1 ? '<span class="req"> *</span>' : (f.req ? '<span class="req" data-cond="' + f.req + '"> *</span>' : '');
   var id = 'f_' + f.k, h = '';
+  if (f.type === 'riwayat') return riwayatField(f, v);
   if (f.type === 'check') {
     return '<label class="row small" style="margin-top:10px;gap:8px"><input type="checkbox" id="' + id + '" data-k="' + f.k + '"' + (v === 'Ya' ? ' checked' : '') + '> ' + esc(f.label) + '</label>';
   }
@@ -340,6 +348,80 @@ function inputField(f) {
     h += '<input class="inp" type="' + t + '" id="' + id + '" data-k="' + f.k + '" value="' + esc(v) + '" placeholder="' + esc(f.ph || '') + '"' + extra + '>';
   }
   return '<div class="fld" data-wrap="' + f.k + '">' + h + '</div>';
+}
+
+/* ---------- Riwayat perusahaan (banyak baris) ----------
+ * Disimpan sebagai teks, satu baris per perusahaan: Perusahaan | Jabatan | Lama bekerja | Gaji per bulan */
+function riwayatParse(v) {
+  return String(v || '').split('\n').filter(function (x) { return x.trim(); }).map(function (x) {
+    var p = x.split(' | '), lama = p[2] || '';
+    var th = (lama.match(/(\d+)\s*tahun/) || [])[1] || '', bl = (lama.match(/(\d+)\s*bulan/) || [])[1] || '';
+    return { pt: p[0] || '', jab: p[1] || '', th: th, bl: bl, gaji: String(p[3] || '').replace(/\D/g, '') };
+  });
+}
+function rupiah(d) { d = String(d || '').replace(/\D/g, '').replace(/^0+/, ''); return d ? d.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : ''; }
+function riwayatBaris(r, i) {
+  function opsi(n, v, sat) {
+    var h = '<option value="">' + sat + '</option>';
+    for (var x = 0; x <= n; x++) h += '<option value="' + x + '"' + (String(v) === String(x) ? ' selected' : '') + '>' + x + ' ' + sat + '</option>';
+    return h;
+  }
+  return '<div class="rw-box" data-rw>' +
+    '<div class="rw-head"><span>Perusahaan ' + (i + 1) + '</span><button type="button" class="btn plain sm" data-rw-hapus>Hapus</button></div>' +
+    '<label class="f">Nama perusahaan / tempat kerja</label><input class="inp" data-rw-f="pt" value="' + esc(r.pt) + '" placeholder="PT / toko / usaha">' +
+    '<label class="f">Jabatan / posisi</label><input class="inp" data-rw-f="jab" value="' + esc(r.jab) + '" placeholder="Staff gudang, kasir, ...">' +
+    '<label class="f">Lama bekerja</label><div class="rw-2"><select class="inp" data-rw-f="th">' + opsi(30, r.th, 'tahun') + '</select>' +
+    '<select class="inp" data-rw-f="bl">' + opsi(11, r.bl, 'bulan') + '</select></div>' +
+    '<label class="f">Gaji per bulan</label><div class="rw-rp"><span>Rp</span><input class="inp" data-rw-f="gaji" inputmode="numeric" value="' + esc(rupiah(r.gaji)) + '" placeholder="3.500.000"></div>' +
+    '</div>';
+}
+function riwayatField(f, v) {
+  var list = riwayatParse(v); if (!list.length) list = [{}];
+  return '<div class="fld" data-wrap="' + f.k + '"><label class="f">' + esc(f.label) + '</label>' +
+    '<div class="small muted">Perusahaan yang pernah Anda jalani selain pekerjaan terakhir di atas, beserta lama bekerja dan gajinya. Kosongkan jika tidak ada.</div>' +
+    '<div id="f_' + f.k + '" data-k="' + f.k + '" data-riwayat="1">' + list.map(riwayatBaris).join('') + '</div>' +
+    '<button type="button" class="btn ghost sm" style="margin-top:10px" data-rw-tambah="' + f.k + '">+ Tambah perusahaan</button></div>';
+}
+function riwayatBaca(box) { return $$('[data-rw]', box).map(riwayatBacaBaris); }
+function riwayatBacaBaris(b) {
+  {
+    var o = {};
+    $$('[data-rw-f]', b).forEach(function (el) { o[el.getAttribute('data-rw-f')] = el.value.trim().replace(/\s*\|\s*/g, ' / '); });
+    o.gaji = String(o.gaji || '').replace(/\D/g, '');
+    return o;
+  }
+}
+function riwayatTeks(list) {
+  return list.filter(function (r) { return r.pt || r.jab || r.th || r.bl || r.gaji; }).map(function (r) {
+    var lama = [];
+    if (+r.th) lama.push(+r.th + ' tahun');
+    if (+r.bl) lama.push(+r.bl + ' bulan');
+    if (!lama.length && (r.th !== '' || r.bl !== '')) lama.push('Kurang dari 1 bulan');
+    return [r.pt, r.jab, lama.join(' '), r.gaji ? 'Rp ' + rupiah(r.gaji) : ''].join(' | ');
+  }).join('\n');
+}
+function riwayatPasang() {
+  $$('[data-riwayat]').forEach(function (box) {
+    function nomori() { $$('[data-rw]', box).forEach(function (b, i) { $('.rw-head span', b).textContent = 'Perusahaan ' + (i + 1); }); }
+    box.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-rw-hapus]'); if (!t) return;
+      var semua = $$('[data-rw]', box), b = t.closest('[data-rw]');
+      if (semua.length === 1) $$('[data-rw-f]', b).forEach(function (el) { el.value = ''; });
+      else b.parentNode.removeChild(b);
+      nomori();
+    });
+    box.addEventListener('input', function (e) {
+      if (e.target.getAttribute('data-rw-f') !== 'gaji') return;
+      e.target.value = rupiah(e.target.value);
+    });
+    var tb = $('[data-rw-tambah="' + box.getAttribute('data-k') + '"]');
+    if (tb) tb.onclick = function () {
+      var n = $$('[data-rw]', box).length;
+      if (n >= 10) { toast('Maksimal 10 perusahaan', true); return; }
+      box.insertAdjacentHTML('beforeend', riwayatBaris({}, n));
+      $('[data-rw-f="pt"]', box.lastElementChild).focus();
+    };
+  });
 }
 
 function formulir() {
@@ -371,6 +453,7 @@ function nilaiForm() {
     var el = $('#f_' + f.k);
     if (!el) return;
     if (f.type === 'check') d[f.k] = el.checked ? 'Ya' : '';
+    else if (f.type === 'riwayat') d[f.k] = riwayatTeks(riwayatBaca(el));
     else if (f.type === 'multi') d[f.k] = $$('.chip.on', el).map(function (c) { return c.getAttribute('data-v'); }).join(', ');
     else d[f.k] = el.value.trim();
   });
@@ -397,6 +480,7 @@ function aturKondisi() {
 function pasangForm() {
   $$('.chip').forEach(function (c) { c.onclick = function () { c.classList.toggle('on'); }; });
   $$('#frm select, #frm input[type=checkbox]').forEach(function (el) { el.addEventListener('change', aturKondisi); });
+  riwayatPasang();
   aturKondisi();
   $('#cv').onchange = function (e) {
     var f = e.target.files[0]; if (!f) return;
@@ -416,6 +500,16 @@ function validasiLokal(d) {
     if (wajib && !String(d[f.k] || '').trim()) {
       err.push(f.label);
       var el = $('#f_' + f.k); if (el && el.classList.contains('inp')) el.classList.add('bad');
+    }
+    if (f.type === 'riwayat' && d.belumBekerja !== 'Ya') {
+      var kurang = false;
+      $$('[data-rw]', $('#f_' + f.k)).forEach(function (b) {
+        var r = riwayatBacaBaris(b), gaji = $('[data-rw-f="gaji"]', b).value.trim();
+        if (!(r.pt || r.jab || r.th || r.bl || gaji)) return;
+        if (!r.pt) { $('[data-rw-f="pt"]', b).classList.add('bad'); kurang = true; }
+        if (r.th === '' && r.bl === '') { $('[data-rw-f="th"]', b).classList.add('bad'); $('[data-rw-f="bl"]', b).classList.add('bad'); kurang = true; }
+      });
+      if (kurang) err.push('Riwayat perusahaan (nama perusahaan & lama bekerja)');
     }
   });
   return err;
