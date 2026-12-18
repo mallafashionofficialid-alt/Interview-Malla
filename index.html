@@ -159,7 +159,11 @@ function siap(fn) {
   try { cache = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { cache = null; }
   if (cache && cache.posisi) {
     pakai(cache); fn();
-    call('apiConfig').then(function (c) { simpanLokal(key, JSON.stringify(c)); }).catch(function () {});
+    // Jika daftar posisi/pertanyaan di server berubah, Panel langsung memakai versi terbaru
+    call('apiConfig').then(function (c) {
+      var baru = JSON.stringify(c);
+      if (baru !== JSON.stringify(cache)) { simpanLokal(key, baru); pakai(c); if (typeof D !== 'undefined' && D && $('.tabs') && !$('#mdl')) render(); }
+    }).catch(function () {});
     return;
   }
   call('apiConfig').then(function (c) { simpanLokal(key, JSON.stringify(c)); pakai(c); fn(); }).catch(function (e) {
