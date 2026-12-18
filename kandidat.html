@@ -105,6 +105,36 @@ textarea.inp{min-height:76px;resize:vertical}
 .rw-rp{position:relative}
 .rw-rp span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:600}
 .rw-rp .inp{padding-left:38px}
+
+/* ---------- Animasi halus ---------- */
+html{scroll-behavior:smooth}
+@keyframes masuk{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes muncul{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes goyang{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+@keyframes latar{from{opacity:0}to{opacity:1}}
+@keyframes naik{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+#app>.card{animation:masuk .5s cubic-bezier(.2,.8,.2,1) both}
+#app>.card:nth-child(2){animation-delay:.08s}
+#app>.card:nth-child(3){animation-delay:.16s}
+.grp{animation:masuk .45s cubic-bezier(.2,.8,.2,1) both}
+.grp:nth-of-type(2){animation-delay:.05s}.grp:nth-of-type(3){animation-delay:.1s}.grp:nth-of-type(4){animation-delay:.15s}.grp:nth-of-type(5){animation-delay:.2s}
+.inp,select.inp,textarea.inp{transition:border-color .2s,box-shadow .2s,background-color .2s}
+.inp:focus{outline:none;box-shadow:0 0 0 3px var(--gold-l)}
+.inp.bad{animation:goyang .4s ease}
+.btn{transition:background-color .2s,border-color .2s,color .2s,transform .12s,box-shadow .2s}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn:not(.plain):hover{box-shadow:0 4px 12px rgba(169,130,47,.22)}
+.chip{transition:background-color .2s,border-color .2s,color .2s,transform .12s}
+.chip:active{transform:scale(.95)}
+.note{animation:masuk .3s ease both}
+.rw-box{animation:masuk .35s cubic-bezier(.2,.8,.2,1) both;transition:box-shadow .2s,border-color .2s}
+.rw-box:focus-within{border-color:var(--gold);box-shadow:0 4px 14px rgba(169,130,47,.15)}
+.tiket{animation:muncul .5s .1s cubic-bezier(.2,.8,.2,1) both}
+.antre{animation:muncul .5s cubic-bezier(.2,1.4,.4,1) both}
+.modal-bg{animation:latar .2s ease both}
+.modal{animation:naik .3s cubic-bezier(.2,.8,.2,1) both}
+@media(min-width:640px){.modal{animation-name:muncul}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -406,9 +436,13 @@ function riwayatPasang() {
     box.addEventListener('click', function (e) {
       var t = e.target.closest('[data-rw-hapus]'); if (!t) return;
       var semua = $$('[data-rw]', box), b = t.closest('[data-rw]');
-      if (semua.length === 1) $$('[data-rw-f]', b).forEach(function (el) { el.value = ''; });
-      else b.parentNode.removeChild(b);
-      nomori();
+      if (semua.length === 1) { $$('[data-rw-f]', b).forEach(function (el) { el.value = ''; el.classList.remove('bad'); }); return; }
+      if (b._keluar) return; b._keluar = true;
+      if (!GERAK_OK || !b.animate) { b.parentNode.removeChild(b); nomori(); return; }
+      b.style.overflow = 'hidden';
+      b.animate([{ height: b.offsetHeight + 'px', opacity: 1, transform: 'none', marginTop: '10px' },
+        { height: '0px', opacity: 0, transform: 'translateX(24px)', marginTop: '0px', paddingTop: '0px', paddingBottom: '0px' }],
+        { duration: 300, easing: 'cubic-bezier(.4,0,.2,1)' }).onfinish = function () { b.parentNode.removeChild(b); nomori(); };
     });
     box.addEventListener('input', function (e) {
       if (e.target.getAttribute('data-rw-f') !== 'gaji') return;
@@ -419,7 +453,9 @@ function riwayatPasang() {
       var n = $$('[data-rw]', box).length;
       if (n >= 10) { toast('Maksimal 10 perusahaan', true); return; }
       box.insertAdjacentHTML('beforeend', riwayatBaris({}, n));
-      $('[data-rw-f="pt"]', box.lastElementChild).focus();
+      var baru = box.lastElementChild;
+      baru.scrollIntoView({ behavior: GERAK_OK ? 'smooth' : 'auto', block: 'center' });
+      setTimeout(function () { $('[data-rw-f="pt"]', baru).focus({ preventScroll: true }); }, 350);
     };
   });
 }
@@ -460,16 +496,35 @@ function nilaiForm() {
   return d;
 }
 
-function aturKondisi() {
+/* Menampilkan / menyembunyikan elemen dengan animasi tinggi & transparansi */
+var GERAK_OK = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+function tampil(el, show, animasi) {
+  if (!el) return;
+  var terlihat = el.style.display !== 'none';
+  if (terlihat === show) return;
+  if (!animasi || !GERAK_OK || !el.animate) { el.style.display = show ? '' : 'none'; return; }
+  if (el._anim) el._anim.cancel();
+  el.style.display = '';
+  var tinggi = el.scrollHeight + 'px';
+  el.style.overflow = 'hidden';
+  var a = el.animate(show ?
+    [{ height: '0px', opacity: 0, transform: 'translateY(-6px)' }, { height: tinggi, opacity: 1, transform: 'none' }] :
+    [{ height: tinggi, opacity: 1, transform: 'none' }, { height: '0px', opacity: 0, transform: 'translateY(-6px)' }],
+    { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  el._anim = a;
+  a.onfinish = function () { el._anim = null; el.style.overflow = ''; el.style.display = show ? '' : 'none'; };
+}
+function aturKondisi(e) {
+  var anim = !!e;
   var d = nilaiForm(), P = POS(ST.k.posisi), kunci = P.kunciPengalaman;
   var pernah = d[kunci] && d[kunci] !== 'Belum pernah';
   var belum = d[kunci] === 'Belum pernah';
   P.fields.filter(function (f) { return f.ikut; }).forEach(function (f) {
-    var w = $('[data-wrap="' + f.k + '"]'); if (w) w.style.display = pernah ? '' : 'none';
+    tampil($('[data-wrap="' + f.k + '"]'), !!pernah, anim);
   });
   var tanpaKerja = d.belumBekerja === 'Ya';
   P.fields.filter(function (f) { return f.g === 'K' && f.k !== 'belumBekerja'; }).forEach(function (f) {
-    var w = $('[data-wrap="' + f.k + '"]'); if (w) w.style.display = tanpaKerja ? 'none' : '';
+    tampil($('[data-wrap="' + f.k + '"]'), !tanpaKerja, anim);
   });
   $$('[data-cond="kerja"]').forEach(function (s) { s.style.display = belum && !tanpaKerja ? '' : 'none'; });
   $$('[data-cond="live"]').forEach(function (s) { s.style.display = pernah ? '' : 'none'; });
@@ -495,6 +550,7 @@ function validasiLokal(d) {
   var err = [], pernah = d[kunci] && d[kunci] !== 'Belum pernah';
   var wajibKerja = d[kunci] === 'Belum pernah' && d.belumBekerja !== 'Ya';
   $$('.inp.bad').forEach(function (el) { el.classList.remove('bad'); });
+  void document.body.offsetWidth; /* agar animasi goyang diulang tiap kirim */
   P.fields.forEach(function (f) {
     var wajib = f.req === 1 || (f.req === 'live' && pernah) || (f.req === 'kerja' && wajibKerja);
     if (wajib && !String(d[f.k] || '').trim()) {

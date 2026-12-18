@@ -126,6 +126,24 @@ body{padding-bottom:70px}
 .sum .pct{font-size:24px;font-weight:800}
 details.data{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--cream)}
 details.data summary{cursor:pointer;font-weight:700}
+/* ---------- Animasi halus (tanpa animasi masuk kartu, karena panel diperbarui otomatis) ---------- */
+@keyframes muncul{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+@keyframes naik{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes latar{from{opacity:0}to{opacity:1}}
+@keyframes buka{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.modal-bg{animation:latar .2s ease both}
+.modal{animation:naik .3s cubic-bezier(.2,.8,.2,1) both}
+@media(min-width:640px){.modal{animation-name:muncul}}
+.inp,select.inp,textarea.inp{transition:border-color .2s,box-shadow .2s,background-color .2s}
+.inp:focus{outline:none;box-shadow:0 0 0 3px var(--gold-l)}
+.btn{transition:background-color .2s,border-color .2s,color .2s,transform .12s,box-shadow .2s}
+.btn:active:not(:disabled){transform:scale(.97)}
+.chip,.score button{transition:background-color .2s,border-color .2s,color .2s,transform .12s}
+.chip:active,.score button:active{transform:scale(.94)}
+.card{transition:box-shadow .2s,border-color .2s}
+details.data[open]>summary~*{animation:buka .3s ease both}
+details.data summary{transition:color .2s}details.data summary:hover{color:var(--gold-d)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .step{font-size:13px;color:var(--muted)}
 .tbl{width:100%;border-collapse:collapse;font-size:14px}
 .tbl td,.tbl th{padding:8px 6px;border-top:1px solid var(--line);text-align:left;vertical-align:middle}
