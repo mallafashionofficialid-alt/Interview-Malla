@@ -669,10 +669,31 @@ function skorBtns(key) {
 
 function renderNilai() {
   var k = NV.k, m = $('#mdl .modal'), P = POS(k.posisi);
+  /* Pengalaman kerja: bila kandidat mengisi lebih dari satu pekerjaan, tiap kolom kerja* berisi "1) ...\n2) ..." */
+  var kerjaF = P.fields.filter(function (f) { return f.g === 'K' && f.type !== 'check' && f.type !== 'riwayat' && f.k !== 'kerjaJual'; });
+  function multi(v) { var l = String(v || '').split('\n').filter(function (x) { return x.trim(); }); return l.length > 0 && l.every(function (x) { return /^\d+\) /.test(x); }); }
+  var jobs = [];
+  if (kerjaF.some(function (f) { return multi(k[f.k]); })) {
+    kerjaF.forEach(function (f) {
+      var v = k[f.k] || '', arr = multi(v) ? String(v).split('\n').filter(function (x) { return x.trim(); }).map(function (x) { var t = x.replace(/^\d+\) /, '').trim(); return t === '-' ? '' : t; }) : [v];
+      arr.forEach(function (x, i) { (jobs[i] = jobs[i] || {})[f.k] = x; });
+    });
+  }
+  var kerjaDitulis = false;
   var dataKv = P.fields.filter(function (f) { return f.k !== 'nama'; }).filter(function (f) {
     if (k.belumBekerja === 'Ya' && f.g === 'K' && f.k !== 'belumBekerja') return false;
+    if (jobs.length > 1 && kerjaF.indexOf(f) >= 0) { if (kerjaDitulis) return false; kerjaDitulis = true; return true; }
     return k[f.k];
   }).map(function (f) {
+    if (jobs.length > 1 && kerjaF.indexOf(f) >= 0) {
+      return '<div>Pengalaman kerja<br><span class="small muted">' + jobs.length + ' pekerjaan</span></div><div>' + jobs.map(function (o, i) {
+        return '<div style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px dashed var(--line)"><b>' + (i + 1) + '. ' + esc(o.kerjaPerusahaan || '-') + '</b>' +
+          (i === 0 ? ' <span class="small muted">(terakhir)</span>' : '') +
+          kerjaF.filter(function (x) { return x.k !== 'kerjaPerusahaan' && o[x.k]; }).map(function (x) {
+            return '<div class="small"><span class="muted">' + esc(x.label) + ':</span> ' + esc(o[x.k]) + '</div>';
+          }).join('') + '</div>';
+      }).join('') + '</div>';
+    }
     if (f.type === 'riwayat') {
       var isi = String(k[f.k]).split('\n').filter(function (x) { return x.trim(); }).map(function (x, i) {
         var p = x.split(' | ');

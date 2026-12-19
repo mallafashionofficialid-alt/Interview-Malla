@@ -460,16 +460,115 @@ function riwayatPasang() {
   });
 }
 
+/* ---------- Pengalaman kerja (bisa lebih dari satu pekerjaan) ----------
+ * Kolom server tetap sama (kerjaPerusahaan, kerjaJabatan, ...). Jika hanya satu pekerjaan, nilai disimpan apa adanya.
+ * Jika lebih dari satu, tiap kolom berisi satu baris per pekerjaan: "1) ...\n2) ..." (urutan sama di semua kolom). */
+var KERJA_MAKS = 8;
+function kerjaFields(P) {
+  return P.fields.filter(function (f) { return f.g === 'K' && f.type !== 'check' && f.type !== 'riwayat' && f.k !== 'kerjaJual'; });
+}
+function kerjaMulti(v) {
+  var l = String(v || '').split('\n').filter(function (x) { return x.trim(); });
+  return l.length > 0 && l.every(function (x) { return /^\d+\) /.test(x); });
+}
+function kerjaParse(P) {
+  var ff = kerjaFields(P), list = [];
+  ff.forEach(function (f) {
+    var v = ST.k[f.k] || '';
+    var arr = kerjaMulti(v) ? String(v).split('\n').filter(function (x) { return x.trim(); }).map(function (x) {
+      var s = x.replace(/^\d+\) /, '').trim(); return s === '-' ? '' : s;
+    }) : [v];
+    arr.forEach(function (x, i) { (list[i] = list[i] || {})[f.k] = x; });
+  });
+  return list.length ? list : [{}];
+}
+function kerjaKartu(P, o, i) {
+  o = o || {};
+  var h = '<div class="rw-box" data-kj>' +
+    '<div class="rw-head"><span>' + (i === 0 ? 'Pekerjaan 1 (terakhir / saat ini)' : 'Pekerjaan ' + (i + 1)) + '</span>' +
+    '<button type="button" class="btn plain sm" data-kj-hapus>Hapus</button></div>';
+  kerjaFields(P).forEach(function (f) {
+    var v = o[f.k] || '';
+    var wajib = i > 0 ? (f.req && f.type !== 'textarea' ? '<span class="req"> *</span>' : '') :
+      (f.req === 1 ? '<span class="req"> *</span>' : (f.req ? '<span class="req" data-cond="' + f.req + '"> *</span>' : ''));
+    h += '<label class="f">' + esc(f.label) + wajib + '</label>';
+    if (f.type === 'select') {
+      h += '<select class="inp" data-kj-f="' + f.k + '"><option value="">— Pilih —</option>' +
+        f.opts.map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>';
+    } else if (f.type === 'textarea') {
+      h += '<textarea class="inp" data-kj-f="' + f.k + '" placeholder="' + esc(f.ph || '') + '">' + esc(v) + '</textarea>';
+    } else {
+      h += '<input class="inp" type="text" data-kj-f="' + f.k + '" value="' + esc(v) + '" placeholder="' + esc(f.ph || '') + '">';
+    }
+  });
+  return h + '</div>';
+}
+function kerjaBlok(P) {
+  if (!kerjaFields(P).length) return '';
+  return '<div class="fld" data-wrap="kerjaDaftar"><div id="kerjaDaftar">' + kerjaParse(P).map(function (o, i) { return kerjaKartu(P, o, i); }).join('') + '</div>' +
+    '<button type="button" class="btn ghost sm" style="margin-top:10px" id="kerjaTambah">+ Tambah pengalaman kerja</button>' +
+    '<div class="small muted" style="margin-top:6px">Urutkan dari yang terbaru. Tambahkan semua tempat kerja yang pernah Anda jalani.</div></div>';
+}
+function kerjaBaca() {
+  return $$('#kerjaDaftar [data-kj]').map(function (b) {
+    var o = {};
+    $$('[data-kj-f]', b).forEach(function (el) { o[el.getAttribute('data-kj-f')] = el.value.trim(); });
+    return o;
+  });
+}
+function kerjaKosong(o) { return !Object.keys(o).some(function (k) { return o[k]; }); }
+function kerjaTeks(P, d) {
+  var ff = kerjaFields(P), list = kerjaBaca();
+  if (!list.length) return;
+  list = list.filter(function (o, i) { return i === 0 || !kerjaKosong(o); });
+  if (list.length > 1 && kerjaKosong(list[0])) list.shift();
+  ff.forEach(function (f) {
+    if (list.length <= 1) { d[f.k] = (list[0] && list[0][f.k]) || ''; return; }
+    d[f.k] = list.map(function (o, i) { return (i + 1) + ') ' + (String(o[f.k] || '').replace(/\s*\n\s*/g, ' ').trim() || '-'); }).join('\n');
+  });
+}
+function kerjaPasang() {
+  var box = $('#kerjaDaftar'); if (!box) return;
+  var P = POS(ST.k.posisi);
+  function nomori() {
+    var semua = $$('[data-kj]', box);
+    semua.forEach(function (b, i) { $('.rw-head span', b).textContent = i === 0 ? 'Pekerjaan 1 (terakhir / saat ini)' : 'Pekerjaan ' + (i + 1); });
+  }
+  box.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-kj-hapus]'); if (!t) return;
+    var semua = $$('[data-kj]', box), b = t.closest('[data-kj]');
+    if (semua.length === 1) { $$('[data-kj-f]', b).forEach(function (el) { el.value = ''; el.classList.remove('bad'); }); return; }
+    if (b._keluar) return; b._keluar = true;
+    if (!GERAK_OK || !b.animate) { b.parentNode.removeChild(b); nomori(); return; }
+    b.style.overflow = 'hidden';
+    b.animate([{ height: b.offsetHeight + 'px', opacity: 1, transform: 'none', marginTop: '10px' },
+      { height: '0px', opacity: 0, transform: 'translateX(24px)', marginTop: '0px', paddingTop: '0px', paddingBottom: '0px' }],
+      { duration: 300, easing: 'cubic-bezier(.4,0,.2,1)' }).onfinish = function () { b.parentNode.removeChild(b); nomori(); };
+  });
+  $('#kerjaTambah').onclick = function () {
+    var n = $$('[data-kj]', box).length;
+    if (n >= KERJA_MAKS) { toast('Maksimal ' + KERJA_MAKS + ' pengalaman kerja', true); return; }
+    box.insertAdjacentHTML('beforeend', kerjaKartu(P, {}, n));
+    var baru = box.lastElementChild;
+    baru.scrollIntoView({ behavior: GERAK_OK ? 'smooth' : 'auto', block: 'center' });
+    setTimeout(function () { var x = $('[data-kj-f]', baru); if (x) x.focus({ preventScroll: true }); }, 350);
+  };
+}
+
 function formulir() {
-  var g = {}, P = POS(ST.k.posisi);
-  P.fields.forEach(function (f) { (g[f.g] = g[f.g] || []).push(f); });
+  var g = {}, P = POS(ST.k.posisi), kerjaK = kerjaFields(P).map(function (f) { return f.k; });
+  P.fields.forEach(function (f) {
+    if (f.g === 'K' && kerjaK.indexOf(f.k) >= 0) { if (!g.kerjaDone) { g.kerjaDone = 1; (g.K = g.K || []).push({ k: 'kerjaDaftar', type: 'kerja' }); } return; }
+    (g[f.g] = g[f.g] || []).push(f);
+  });
   var html = '<div class="card"><h2>' + (ST.k.terisiPada ? 'Ubah data Anda' : 'Lengkapi data & konfirmasi kehadiran') + '</h2>' +
     '<p class="small muted" style="margin:0">Isi sebelum hari interview agar proses di lokasi lebih cepat. Tanda <span style="color:var(--red)">*</span> wajib diisi.</p><form id="frm" novalidate>';
   ['A', 'P', 'K', 'T'].forEach(function (key) {
     if (!g[key]) return;
-    html += '<div class="grp" data-grp="' + key + '"><h4>' + esc(P.groups[key]) + '</h4>';
+    var judul = key === 'K' && g.kerjaDone ? 'Pengalaman kerja' : P.groups[key];
+    html += '<div class="grp" data-grp="' + key + '"><h4>' + esc(judul) + '</h4>';
     if (key === 'K') html += '<div class="small muted" id="kerjaNote">' + esc(P.catatanKerja) + '</div>';
-    html += g[key].map(inputField).join('') + '</div>';
+    html += g[key].map(function (f) { return f.type === 'kerja' ? kerjaBlok(P) : inputField(f); }).join('') + '</div>';
   });
   html += '<div class="grp"><h4>CV / lampiran (opsional)</h4>' +
     '<div class="file-pill"><span style="font-size:20px">📎</span><div class="grow small" id="cvNama">' + (ST.k.adaCv ? 'CV sudah diunggah. Pilih file lagi untuk mengganti.' : 'PDF, JPG, atau PNG, maks. ' + CFG.app.maksCvMB + ' MB') + '</div>' +
@@ -493,6 +592,7 @@ function nilaiForm() {
     else if (f.type === 'multi') d[f.k] = $$('.chip.on', el).map(function (c) { return c.getAttribute('data-v'); }).join(', ');
     else d[f.k] = el.value.trim();
   });
+  kerjaTeks(POS(ST.k.posisi), d);
   return d;
 }
 
@@ -526,6 +626,7 @@ function aturKondisi(e) {
   P.fields.filter(function (f) { return f.g === 'K' && f.k !== 'belumBekerja'; }).forEach(function (f) {
     tampil($('[data-wrap="' + f.k + '"]'), !tanpaKerja, anim);
   });
+  tampil($('[data-wrap="kerjaDaftar"]'), !tanpaKerja, anim);
   $$('[data-cond="kerja"]').forEach(function (s) { s.style.display = belum && !tanpaKerja ? '' : 'none'; });
   $$('[data-cond="live"]').forEach(function (s) { s.style.display = pernah ? '' : 'none'; });
   var note = $('#kerjaNote');
@@ -536,6 +637,7 @@ function pasangForm() {
   $$('.chip').forEach(function (c) { c.onclick = function () { c.classList.toggle('on'); }; });
   $$('#frm select, #frm input[type=checkbox]').forEach(function (el) { el.addEventListener('change', aturKondisi); });
   riwayatPasang();
+  kerjaPasang();
   aturKondisi();
   $('#cv').onchange = function (e) {
     var f = e.target.files[0]; if (!f) return;
@@ -551,7 +653,25 @@ function validasiLokal(d) {
   var wajibKerja = d[kunci] === 'Belum pernah' && d.belumBekerja !== 'Ya';
   $$('.inp.bad').forEach(function (el) { el.classList.remove('bad'); });
   void document.body.offsetWidth; /* agar animasi goyang diulang tiap kirim */
+  var kerjaK = kerjaFields(P).map(function (f) { return f.k; });
+  if (kerjaK.length && d.belumBekerja !== 'Ya') {
+    var kartu = $$('#kerjaDaftar [data-kj]'), kurangLain = false;
+    kartu.forEach(function (b, i) {
+      var o = {}; $$('[data-kj-f]', b).forEach(function (el) { o[el.getAttribute('data-kj-f')] = el.value.trim(); });
+      if (i > 0 && kerjaKosong(o)) return;
+      kerjaFields(P).forEach(function (f) {
+        var wajib = i === 0 ? (f.req === 1 || (f.req === 'live' && pernah) || (f.req === 'kerja' && wajibKerja))
+          : (!!f.req && f.type !== 'textarea');
+        if (wajib && !o[f.k]) {
+          $('[data-kj-f="' + f.k + '"]', b).classList.add('bad');
+          if (i === 0) err.push(f.label + ' (pekerjaan 1)'); else kurangLain = true;
+        }
+      });
+    });
+    if (kurangLain) err.push('Data pekerjaan tambahan (nama perusahaan, jabatan & masa kerja)');
+  }
   P.fields.forEach(function (f) {
+    if (kerjaK.indexOf(f.k) >= 0) return;
     var wajib = f.req === 1 || (f.req === 'live' && pernah) || (f.req === 'kerja' && wajibKerja);
     if (wajib && !String(d[f.k] || '').trim()) {
       err.push(f.label);
