@@ -105,8 +105,8 @@ body{background:#14110C;color:#fff;min-height:100vh;overflow:hidden}
 .nx{display:flex;align-items:center;gap:2vw;padding:1.4vh 0;border-top:1px solid #3A3124;font-size:3.4vh}
 .nx:first-of-type{border-top:none}
 .nx b{min-width:9vh;height:7vh;border-radius:1.6vh;background:#3A3124;color:#F3E9D2;display:flex;align-items:center;justify-content:center;font-size:4vh}
-.ft{display:flex;justify-content:space-between;color:#B9A77A;font-size:2.2vh}
-#sound{position:fixed;right:2vw;bottom:2vh;background:#3A3124;color:#fff;border:none;border-radius:999px;padding:1.2vh 2vw;font-size:2vh;cursor:pointer}
+.ft{display:flex;justify-content:space-between;align-items:center;gap:2vw;color:#B9A77A;font-size:2.2vh}
+#sound{background:#3A3124;white-space:nowrap;color:#fff;border:none;border-radius:999px;padding:1.2vh 2vw;font-size:2vh;cursor:pointer}
 @media(max-aspect-ratio:1/1){.mid{grid-template-columns:1fr}.now .num{font-size:20vh}}
 </style>
 </head>
@@ -118,9 +118,8 @@ body{background:#14110C;color:#fff;min-height:100vh;overflow:hidden}
     <div class="now" id="now"><div class="lbl">Nomor dipanggil</div><div class="num" id="num">–</div><div class="nm" id="nm"></div><div class="go" id="go">Mohon menunggu, interview akan segera dimulai</div></div>
     <div class="next"><h3>Berikutnya</h3><div id="next"></div></div>
   </div>
-  <div class="ft"><span id="info"></span><span>Malla Official &amp; Madame Malla</span></div>
+  <div class="ft"><span id="info"></span><button id="sound">🔈 Aktifkan suara panggilan</button><span>Malla Official &amp; Madame Malla</span></div>
 </div>
-<button id="sound">🔈 Aktifkan suara panggilan</button>
 
 <script>
 /* Utilitas bersama untuk semua halaman */
